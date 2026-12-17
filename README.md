@@ -1,6 +1,6 @@
 # Machine Learning
 
-Machine Learning exercises, organized in challenges that share a single dataset folder:
+Machine Learning exercises, organized in challenges (`challenges/`) that share a single dataset folder (`DBs/`):
 
 - `01-kNN&SVM`: multiclass classification on PenDigits with a PCA-SVC pipeline;
 - `02-PetClassification`: cat vs dog image classification with HOG features and a multi-resolution SVC ensemble;
@@ -12,23 +12,24 @@ Machine Learning exercises, organized in challenges that share a single dataset 
 ## Structure
 
 ```
-ML-Challenges/
-├── DBs/                      # datasets shared by all challenges
-│   ├── PenDigits/            # 01-kNN&SVM
-│   ├── CaniGatti_ML18/       # 02-PetClassification
+machine-learning/
+├── DBs/                          # datasets shared by all challenges
+│   ├── PenDigits/                # 01-kNN&SVM
+│   ├── CaniGatti_ML18/           # 02-PetClassification
 │   ├── CaniGatti_ML18_Es8_2020/  # 06-CNN
-│   ├── SolarPark/            # 03-Regression
-│   └── AudioDigits_ML26_27/  # 04-Clustering, 05-NeuralNetworks
-├── NN-Name/                  # one folder per challenge
-│   ├── README.md             # task description and constraints
-│   ├── src/
-│   │   └── main.ipynb        # full solution, helpers included
-│   └── *.txt                 # generated predictions (ignored by git)
+│   ├── SolarPark/                # 03-Regression
+│   └── AudioDigits_ML26_27/      # 04-Clustering, 05-NeuralNetworks
+├── challenges/
+│   └── NN-Name/                  # one folder per challenge
+│       ├── README.md             # task description and constraints
+│       ├── src/
+│       │   └── main.ipynb        # full solution, helpers included
+│       └── *.txt                 # generated predictions (ignored by git)
 ├── requirements.txt
 └── LICENSE
 ```
 
-Each challenge is a single self-contained notebook in `src/`: it reads the data from `../../DBs/` and writes the predictions to the challenge folder, outside `src/`.
+Each challenge is a single self-contained notebook in `src/`: it reads the data from `../../../DBs/` and writes the predictions to the challenge folder, outside `src/`.
 
 ## Requirements
 
@@ -79,9 +80,9 @@ python -m ipykernel install --user \
 
 ## Running the challenges
 
-Open `NN-Name/src/main.ipynb` in VS Code with the `.venv` kernel and run all cells in order. To use Jupyter in the browser instead, install it in the environment (`python -m pip install notebook`) and run `jupyter notebook` from the root.
+Open `challenges/NN-Name/src/main.ipynb` in VS Code with the `.venv` kernel and run all cells in order. To use Jupyter in the browser instead, install it in the environment (`python -m pip install notebook`) and run `jupyter notebook` from the root.
 
-Paths are relative to the notebook's `src/` folder, which is the default working directory in both VS Code and Jupyter. The outputs are written to the challenge folder:
+Paths are relative to the notebook's `src/` folder, which is the default working directory in both VS Code and Jupyter; editors that start the kernel at the repository root (e.g. Zed) are moved there by the first lines of `Setup`. The outputs are written to the challenge folder:
 
 | Challenge | Output |
 | --- | --- |
@@ -94,7 +95,7 @@ Paths are relative to the notebook's `src/` folder, which is the default working
 
 All notebooks share the same structure: `Setup` (imports and configuration), `Helper Functions`, `Data Loading`, `Model`, `Model Evaluation` (cross-validation) and `Prediction and Export`. `06-CNN` adds an `Error Analysis` section (confusion matrix, misclassified images, Grad-CAM) before the export.
 
-In `02-PetClassification` the first run is slower, because the loaded and resized images are cached in `02-PetClassification/Experiments/`.
+In `02-PetClassification` the first run is slower, because the loaded and resized images are cached in `challenges/02-PetClassification/Experiments/`.
 
 ## Ignored files
 
