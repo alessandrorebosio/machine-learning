@@ -5,11 +5,13 @@
 % ======================================================
 \modulo{1}{Introduzione al Machine Learning}{parteuno}{Parte 1 · Le basi}
 
-\begin{intro}
-Capitolo solo di teoria: agli esami non è mai uscito un esercizio.
-Contano induzione/deduzione (3 volte), le stagioni dell'AI (3 volte) e la forza bruta (2 volte).
-Il resto è contorno: tenerlo breve.
-\end{intro}
+\tikzset{
+  nodoR/.style={draw=grigio,fill=white,rounded corners=3pt,minimum width=1.7cm,minimum height=0.75cm,font=\sffamily\footnotesize,inner sep=2pt},
+  nodoOut/.style={draw=oro,fill=attBg,rounded corners=3pt,minimum width=1.7cm,minimum height=0.75cm,font=\sffamily\footnotesize\bfseries,inner sep=2pt,line width=0.9pt},
+  freccia/.style={-{Stealth[length=5pt]},thick,color=accent},
+  scatola/.style={draw=accent,fill=riapBg,rounded corners=4pt,font=\sffamily\small,inner sep=5pt,align=center},
+  scatolaOut/.style={draw=oro,fill=attBg,rounded corners=4pt,font=\sffamily\small\bfseries,inner sep=5pt,align=center,line width=0.9pt}
+}
 
 % ======================================================
 %
@@ -18,34 +20,80 @@ Il resto è contorno: tenerlo breve.
 % ======================================================
 \subsection{Tre modi di ragionare \imp\imp}
 
-Schema \textbf{regola} ($C\to R$), \textbf{caso} ($C$), \textbf{risultato} ($R$).
+Ogni ragionamento mette in gioco tre ingredienti:
+una \textbf{regola} (``tutti gli uomini sono mortali''),
+un \textbf{caso} (``Socrate è un uomo'') e
+un \textbf{risultato} (``Socrate è mortale'').
+I tre tipi di ragionamento si distinguono per \textbf{quale dei tre ingredienti si ricava dagli altri due} (il riquadro arancione).
 
 \begin{center}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.1cm} L >{\raggedright\arraybackslash}p{2.6cm}}
-\rowcolor{navy}\intest{Tipo} & \intest{Da\ldots\ a\ldots} & \intest{Esempio} & \intest{Certo?} \\
-\textbf{Deduttivo} (Aristotele) & regola + caso $\to$ risultato & Tutti gli uomini sono mortali; Socrate è un uomo $\Rightarrow$ Socrate è mortale & \textbf{Sì}, ma non scopre nulla di nuovo \\
-\textbf{Induttivo} (Bacon, Galileo) & caso + risultato $\to$ \textbf{regola} & Socrate era un uomo; Socrate morì $\Rightarrow$ tutti gli uomini sono mortali & \textbf{No}, probabilistico \\
-\textbf{Abduttivo} (Peirce) & regola + risultato $\to$ \textbf{caso} & Tutti gli uomini sono mortali; Socrate morì $\Rightarrow$ Socrate era un uomo & \textbf{No} (Sherlock Holmes, dr.\ House) \\
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+% --- deduzione
+\begin{scope}
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.6,2.45) {Deduzione};
+\node[nodoR] (r) at (0,1.4) {Regola};
+\node[nodoR] (c) at (3.2,1.4) {Caso};
+\node[nodoOut] (q) at (1.6,0) {Risultato};
+\draw[freccia] (r) -- (q); \draw[freccia] (c) -- (q);
+\node[align=center,text width=4.6cm,font=\sffamily\scriptsize,color=grigio] at (1.6,-1.0) {parto dalla regola e la applico\\\textbf{certo}, ma non scopre nulla di nuovo};
+\end{scope}
+% --- induzione
+\begin{scope}[xshift=5.7cm]
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.6,2.45) {Induzione};
+\node[nodoOut] (r) at (0,1.4) {Regola};
+\node[nodoR] (c) at (3.2,1.4) {Caso};
+\node[nodoR] (q) at (1.6,0) {Risultato};
+\draw[freccia] (c) -- (r); \draw[freccia] (q) -- (r);
+\node[align=center,text width=4.6cm,font=\sffamily\scriptsize,color=grigio] at (1.6,-1.0) {dagli esempi ricavo la regola\\\textbf{probabile}, non certo: \textbf{è il ML}};
+\end{scope}
+% --- abduzione
+\begin{scope}[xshift=11.4cm]
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.6,2.45) {Abduzione};
+\node[nodoR] (r) at (0,1.4) {Regola};
+\node[nodoOut] (c) at (3.2,1.4) {Caso};
+\node[nodoR] (q) at (1.6,0) {Risultato};
+\draw[freccia] (r) -- (c); \draw[freccia] (q) -- (c);
+\node[align=center,text width=4.6cm,font=\sffamily\scriptsize,color=grigio] at (1.6,-1.0) {cerco la causa più plausibile\\\textbf{incerto} (Sherlock Holmes)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.3cm} L >{\raggedright\arraybackslash}p{4.6cm}}
+\rowcolor{navy}\intest{Tipo} & \intest{Esempio} & \intest{Affidabilità} \\
+\textbf{Deduttivo}\newline(Aristotele) & Tutti gli uomini sono mortali; Socrate è un uomo $\Rightarrow$ \textbf{Socrate è mortale} & \textbf{Certa}, ma ripete solo ciò che era già contenuto nelle premesse \\
+\textbf{Induttivo}\newline(Bacon, Galileo) & Socrate era un uomo; Socrate morì $\Rightarrow$ \textbf{tutti gli uomini sono mortali} & \textbf{Probabilistica}: ho visto pochi casi, potrei sbagliarmi \\
+\textbf{Abduttivo}\newline(Peirce) & Tutti gli uomini sono mortali; Socrate morì $\Rightarrow$ \textbf{Socrate era un uomo} & \textbf{Incerta}: Socrate poteva essere anche un cane \\
 \end{tabularx}
 \end{center}
 
-\textbf{Il Machine Learning è ragionamento induttivo}: guarda esempi (casi + risultati) e ricava una regola generale che deve funzionare anche su dati nuovi. Quindi:
+\subsubsection*{Perché il Machine Learning è induttivo}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\node[scatola] (es) at (0,0) {esempi\\{\footnotesize\color{grigio}casi + risultati}};
+\node[scatolaOut] (re) at (5.2,0) {regola generale\\{\footnotesize\color{grigio}il modello}};
+\node[scatola] (nu) at (10.4,0) {dato nuovo\\{\footnotesize\color{grigio}mai visto}};
+\draw[freccia] (es) -- node[above,font=\sffamily\footnotesize]{training (induzione)} (re);
+\draw[freccia] (re) -- node[above,font=\sffamily\footnotesize]{generalizzazione} (nu);
+\end{tikzpicture}
+\end{center}
+
+Il ML guarda esempi, ne ricava una regola e la applica a dati che non ha mai visto. Conseguenze:
 \begin{itemize}
-\item può sbagliare (da premesse vere a conclusioni false);
-\item la qualità dipende da \textbf{quanti} esempi ci sono e da quanto sono \textbf{rappresentativi}.
+\item \textbf{può sbagliare}: da premesse vere si può arrivare a una conclusione falsa (ho visto mille cigni bianchi, ma esiste il cigno nero);
+\item la qualità dipende da \textbf{quanti} esempi ci sono e da quanto sono \textbf{rappresentativi} del problema.
 \end{itemize}
+L'\textbf{analogia} è una forma potente di induzione: portare un concetto da un dominio a un altro. È alla base della ``creatività artificiale'' (style transfer, musica e immagini generate).
 
-L'\textbf{analogia} è una forma potente di induzione (portare concetti da un dominio a un altro): è alla base della ``creatività artificiale'' (style transfer, Stable Diffusion, musica generata).
-
-\begin{esempio}[domanda d'esame]
-\emph{Esempi di ragionamento induttivo e deduttivo.}
-Deduttivo: ``tutti gli uomini sono mortali, Socrate è un uomo, quindi è mortale''.
-Induttivo: ``ho visto molti cigni e erano tutti bianchi, quindi i cigni sono bianchi''.
-Il ML è induttivo: apprende la regola dagli esempi.
+\begin{esempio}[risposta pronta per l'esame]
+\textbf{Deduttivo}: ``tutti gli uomini sono mortali, Socrate è un uomo, quindi Socrate è mortale''.\\
+\textbf{Induttivo}: ``ho visto molti cigni e sono tutti bianchi, quindi tutti i cigni sono bianchi''.\\
+Il ML è \emph{induttivo}: apprende la regola dagli esempi.
 \end{esempio}
 
 \begin{riapplica}
-Davanti a un problema chiediti: ho la regola e devo applicarla (deduzione $\to$ algoritmo classico) oppure ho solo esempi e devo \emph{trovare} la regola (induzione $\to$ ML)?
+Davanti a un problema chiediti: ho la regola e devo solo applicarla (deduzione $\to$ algoritmo classico), oppure ho solo esempi e devo \emph{trovare} la regola (induzione $\to$ ML)?
 \end{riapplica}
 
 % ======================================================
@@ -56,29 +104,62 @@ Davanti a un problema chiediti: ho la regola e devo applicarla (deduzione $\to$ 
 \subsection{AI, ML, Deep Learning: chi contiene chi}
 
 \begin{center}
-\begin{tikzpicture}[font=\small]
-\draw[accent,fill=riapBg,rounded corners] (0,0) rectangle (12,4.6);
-\node[anchor=north west] at (0.1,4.55) {\textbf{Artificial Intelligence}};
-\node[anchor=north west,align=left,text width=3.6cm] at (0.2,3.9) {\textit{AI simbolica}: ricerca, giochi, logica, Prolog, sistemi esperti, reti bayesiane};
-\draw[accent,fill=white,rounded corners] (4.2,0.3) rectangle (11.8,4.0);
-\node[anchor=north west] at (4.3,3.95) {\textbf{Machine Learning} \textit{(AI subsimbolica)}};
-\draw[accent,fill=riapBg,rounded corners] (5.0,0.5) rectangle (11.6,3.3);
-\node[anchor=north west] at (5.1,3.25) {\textbf{Neural Networks}};
-\draw[accent,fill=white,rounded corners] (6.0,0.7) rectangle (11.4,2.6);
-\node[anchor=north west] at (6.1,2.55) {\textbf{Deep Learning}};
-\draw[accent,fill=attBg,rounded corners] (7.2,0.9) rectangle (11.2,1.9);
-\node at (9.2,1.4) {\textbf{Generative AI}};
+\begin{tikzpicture}[font=\sffamily\small]
+\draw[accent,fill=riapBg,rounded corners] (0,0) rectangle (13,5);
+\node[anchor=north west,font=\sffamily\bfseries] at (0.15,4.9) {Artificial Intelligence};
+\node[anchor=north west,align=left,text width=3.7cm,font=\sffamily\footnotesize,color=grigio] at (0.25,4.25)
+  {\textbf{AI simbolica}: ricerca, giochi, logica, sistemi esperti, reti bayesiane};
+\draw[accent,fill=white,rounded corners] (4.4,0.25) rectangle (12.8,4.4);
+\node[anchor=north west,font=\sffamily\bfseries] at (4.55,4.3) {Machine Learning};
+\node[anchor=north east,font=\sffamily\footnotesize\itshape,color=grigio] at (12.65,4.3) {AI subsimbolica};
+\draw[accent,fill=riapBg,rounded corners] (5.1,0.45) rectangle (12.6,3.6);
+\node[anchor=north west,font=\sffamily\bfseries] at (5.25,3.5) {Neural Networks};
+\node[anchor=north west,align=left,text width=2cm,font=\sffamily\footnotesize,color=grigio] at (5.25,3.0) {perceptron, MLP};
+\draw[accent,fill=white,rounded corners] (7.4,0.65) rectangle (12.4,2.85);
+\node[anchor=north west,font=\sffamily\bfseries] at (7.55,2.75) {Deep Learning};
+\node[anchor=north west,align=left,text width=2.3cm,font=\sffamily\footnotesize,color=grigio] at (7.55,2.3) {CNN, RNN, Transformer};
+\draw[oro,fill=attBg,rounded corners,line width=0.9pt] (9.9,0.85) rectangle (12.2,1.9);
+\node[font=\sffamily\bfseries\footnotesize,align=center] at (11.05,1.38) {Generative\\AI};
 \end{tikzpicture}
 \end{center}
 
-\textbf{Definizione di ML} (Michie, 1991): un modello che \emph{impara dagli esempi a migliorare le proprie prestazioni nella gestione di nuovi dati provenienti dalla stessa sorgente}. Parole chiave: \textbf{training} sugli esempi $\to$ \textbf{generalizzazione} a dati nuovi \textbf{dello stesso dominio}.
-
-\textbf{Perché usare il ML?}
 \begin{itemize}
-\item Gestisce problemi troppo complessi da modellare a mano.
-\item Si ``programma'' con i dati invece che con le regole.
+\item \textbf{AI simbolica}: il programmatore scrive la conoscenza sotto forma di regole e di ricerca (logica, sistemi esperti).
+\item \textbf{AI subsimbolica} (= ML): la conoscenza non è scritta a mano, ma \textbf{appresa dagli esempi}. Dentro ci sono le reti neurali, e dentro di loro il deep learning (reti con molti livelli).
+\end{itemize}
+
+\subsubsection*{Che cosa cambia rispetto a programmare}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\node[font=\sffamily\bfseries\footnotesize,color=grigio,anchor=east] at (-0.4,1.9) {Programmazione classica};
+\node[scatola] (r1) at (1.6,2.4) {Regole};
+\node[scatola] (d1) at (1.6,1.4) {Dati};
+\node[scatola,minimum width=2.6cm] (p1) at (5.2,1.9) {Programma};
+\node[scatolaOut] (a1) at (9.2,1.9) {Risposte};
+\draw[freccia] (r1.east) -- (p1.north west); \draw[freccia] (d1.east) -- (p1.south west);
+\draw[freccia] (p1) -- (a1);
+
+\node[font=\sffamily\bfseries\footnotesize,color=grigio,anchor=east] at (-0.4,-0.6) {Machine Learning};
+\node[scatola] (d2) at (1.6,-0.1) {Dati};
+\node[scatola] (a2) at (1.6,-1.1) {Risposte (etichette)};
+\node[scatola,minimum width=2.6cm] (p2) at (5.2,-0.6) {Training};
+\node[scatolaOut] (r2) at (9.2,-0.6) {Regole (modello)};
+\draw[freccia] (d2.east) -- (p2.north west); \draw[freccia] (a2.east) -- (p2.south west);
+\draw[freccia] (p2) -- (r2);
+\end{tikzpicture}
+\end{center}
+
+Nella programmazione classica scrivo le regole e ottengo le risposte; nel ML do \textbf{dati e risposte} e ottengo le \textbf{regole}.
+
+\textbf{Definizione} (Michie, 1991): un modello che \emph{impara dagli esempi a migliorare le proprie prestazioni nella gestione di nuovi dati provenienti dalla stessa sorgente}. Tre parole chiave: \textbf{training} sugli esempi, \textbf{generalizzazione} a dati nuovi, \textbf{stesso dominio}.
+
+\textbf{Perché usare il ML}
+\begin{itemize}
+\item Problemi troppo complessi da descrivere con regole scritte a mano (riconoscere un volto).
+\item Si ``programma'' con i dati invece che con le regole: sviluppo più semplice.
 \item Permette di esplorare i dati (data mining) senza programmazione esplicita.
-\item Addestramento \textbf{end-to-end} (es.\ guida autonoma: dai pixel allo sterzo).
+\item Addestramento \textbf{end-to-end}: dall'input grezzo all'output (guida autonoma: dai pixel allo sterzo).
 \end{itemize}
 
 % ======================================================
@@ -88,15 +169,45 @@ Davanti a un problema chiediti: ho la regola e devo applicarla (deduzione $\to$ 
 % ======================================================
 \subsection{Forza bruta e intelligenza \imp}
 
+\textbf{Forza bruta}: provare \emph{tutte} le soluzioni possibili e tenere la migliore (esempio: il problema delle 8 regine, enumerando tutte le disposizioni). Non serve nessuna ``intelligenza'': basta la potenza di calcolo.
 \begin{itemize}
-\item \textbf{Brute force}: enumerare tutte le soluzioni (es.\ problema delle 8 regine). Funziona solo se lo spazio è piccolo.
-\item Di solito si usano \textbf{euristiche} per ridurre i casi da valutare.
-\item \textbf{Weak AI}: sistemi che risolvono problemi complessi senza ragionare né ``capire''.
-\item Giochi a scacchiera: ogni posizione ha uno \emph{score}. \textbf{Minimax} sceglie la mossa ottima se si può esplorare tutto l'albero; altrimenti si pota (\textbf{alpha-beta pruning}) e si valuta prima della fine, quindi la scelta è solo localmente ottima.
+\item Funziona solo se lo spazio delle soluzioni è \textbf{piccolo}; altrimenti c'è l'esplosione combinatoria.
+\item Si usano \textbf{euristiche} per ridurre i casi da valutare.
+\item È \textbf{weak AI}: risolve problemi complessi senza ragionare e senza ``capire''.
 \end{itemize}
 
-\begin{esempio}[domanda d'esame]
-\emph{La forza bruta è AI?} In genere no: sfrutta solo la potenza di calcolo, non c'è apprendimento né generalizzazione. Deep Blue (1997) è il caso limite: ricerca esaustiva con profondità 6--8, ma i \textbf{parametri dello score} sono appresi da partite di campioni.
+\subsubsection*{Esempio: i giochi a scacchiera}
+Ogni posizione ha uno \emph{score}. L'algoritmo \textbf{minimax} assume che io scelga la mossa che \emph{massimizza} lo score e l'avversario quella che lo \emph{minimizza}. Se riesco a esplorare tutto l'albero, la scelta è ottima.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,
+  mx/.style={draw=accent,fill=riapBg,minimum size=0.8cm,inner sep=0pt},
+  mn/.style={draw=accent,fill=white,circle,minimum size=0.8cm,inner sep=0pt},
+  fg/.style={draw=grigio,fill=white,minimum size=0.6cm,inner sep=0pt,font=\sffamily\footnotesize},
+  lv/.style={font=\sffamily\scriptsize,color=grigio}]
+\node[mx] (r) at (0,0) {3};
+\node[mn] (a) at (-2.3,-1.6) {3};
+\node[mn] (b) at (2.3,-1.6) {$\le2$};
+\node[fg] (l1) at (-3.3,-3.2) {3};
+\node[fg] (l2) at (-1.3,-3.2) {5};
+\node[fg] (l3) at (1.3,-3.2) {2};
+\node[fg,dashed,draw=grigio,text=grigio] (l4) at (3.3,-3.2) {9};
+\draw (r)--(a); \draw (r)--(b);
+\draw (a)--(l1); \draw (a)--(l2); \draw (b)--(l3);
+\draw[dashed,color=grigio] (b)--(l4);
+\draw[rosso,thick] ($(b)!0.45!(l4)+(-0.18,0.18)$) -- ($(b)!0.45!(l4)+(0.18,-0.18)$);
+\node[lv,anchor=west] at (-6.4,0) {io (MAX)};
+\node[lv,anchor=west] at (-6.4,-1.6) {avversario (MIN)};
+\node[lv,anchor=west] at (-6.4,-3.2) {posizioni finali};
+\node[align=left,anchor=west,text width=5cm,font=\sffamily\footnotesize] at (4.6,-1.2)
+  {\textbf{Potatura alfa-beta}: se MIN può già ottenere $2<3$, il ramo destro non potrà mai battere il sinistro, quindi la foglia 9 \textbf{non si valuta}.};
+\end{tikzpicture}
+\end{center}
+
+Negli scacchi l'albero è enorme, quindi non si esplora tutto: si \textbf{pota} (alfa-beta pruning) e si valuta la posizione prima della fine della partita. La scelta diventa solo \emph{localmente} ottima.
+
+\begin{esempio}[risposta pronta per l'esame]
+\emph{``Forza bruta: è AI?''} In genere \textbf{no}: sfrutta solo la potenza di calcolo, non c'è né apprendimento né generalizzazione. Il caso limite è \textbf{Deep Blue} (1997): ricerca esaustiva con profondità 6--8, ma i \textbf{parametri dello score} sono stati appresi da partite di campioni, e lì c'è un po' di learning.
 \end{esempio}
 
 % ======================================================
@@ -106,19 +217,62 @@ Davanti a un problema chiediti: ho la regola e devo applicarla (deduzione $\to$ 
 % ======================================================
 \subsection{Le stagioni dell'AI \imp\imp}
 
-\begin{enumerate}
-\item \textbf{1940--74, nascita e anni d'oro}: Turing, Shannon, neurone di McCulloch-Pitts (1943), perceptron, \textbf{Dartmouth 1956} (nasce il nome ``AI''). Grande ottimismo.
-\item \textbf{1974--80, primo inverno}: poca potenza di calcolo, esplosione combinatoria, dataset piccoli, limiti del perceptron.
-\item \textbf{1980--87, primavera}: sistemi esperti; \textbf{backpropagation} (Rumelhart, Hinton, Williams, 1986).
-\item \textbf{1987--93, secondo inverno}: flop della ``Quinta generazione'' giapponese.
-\item \textbf{1993--2011, tempi moderni}: SVM, Random Forest, AdaBoost, HMM, reti bayesiane, feature hand-crafted (SIFT).
-\item \textbf{2011--oggi, deep learning}: le CNN (LeCun, 1989) esplodono grazie a \textbf{big data + GPU}; dal 2020 modelli generativi e LLM.
-\end{enumerate}
+L'AI ha alternato periodi di entusiasmo (primavere) e di delusione con tagli ai fondi (\textbf{inverni}). La curva qui sotto mostra l'andamento delle aspettative, non dati misurati.
 
-\textit{Morale ricorrente}: le idee spesso esistono da decenni; mancavano \textbf{dati} e \textbf{calcolo}.
+\begin{center}
+\begin{tikzpicture}[x=0.17cm,y=0.6cm,font=\sffamily\scriptsize]
+% inverni
+\fill[bannerbg] (34,-0.2) rectangle (40,5.2);
+\fill[bannerbg] (47,-0.2) rectangle (53,5.2);
+\node[color=grigio] at (37,4.85) {1\textdegree\ inverno};
+\node[color=grigio] at (50,4.85) {2\textdegree\ inverno};
+% asse
+\draw[->,gray] (0,0)--(91,0);
+\foreach \y/\l in {0/1940,20/1960,40/1980,60/2000,80/2020}{\draw[gray] (\y,0.08)--(\y,-0.08); \node[below,color=grigio] at (\y,-0.05) {\l};}
+\draw[->,gray] (0,0)--(0,5.1);
+\node[rotate=90,color=grigio,anchor=south] at (-1.5,2.5) {aspettative};
+% curva
+\draw[thick,color=parteuno] plot[smooth,tension=0.6] coordinates
+ {(0,0.5) (10,1.3) (16,3.0) (28,3.5) (34,3.3) (37,1.0) (40,0.9) (45,2.8) (47,3.0) (50,1.0) (53,0.9) (60,1.5) (71,2.0) (78,3.3) (82,4.0) (88,4.6)};
+% eventi
+\fill[oro] (3,0.65) circle (1.4pt);   \node[above,align=center] at (3,0.8) {1943\\neurone};
+\fill[oro] (16,3.0) circle (1.4pt);   \node[above,align=center] at (16,3.15) {1956\\Dartmouth};
+\fill[oro] (46,2.95) circle (1.4pt);  \node[above,align=center] at (46,3.1) {1986\\backprop};
+\fill[oro] (62,1.55) circle (1.4pt);  \node[below,align=center] at (62,1.4) {SVM, RF,\\AdaBoost};
+\fill[oro] (72,2.1) circle (1.4pt);   \node[below=2pt,align=center] at (72,1.95) {2012\\AlexNet};
+\fill[oro] (82,4.0) circle (1.4pt);   \node[left=2pt,align=right] at (81.5,4.1) {2022\\ChatGPT};
+\end{tikzpicture}
+\end{center}
 
-\begin{riapplica}[Come rispondere]
-Elenca le stagioni in ordine con una data e un motivo per ciascuna: \emph{nascita (Dartmouth) $\to$ inverno (perceptron) $\to$ sistemi esperti e backprop $\to$ inverno $\to$ ML statistico (SVM, ensemble) $\to$ deep learning (AlexNet, GPU, big data) $\to$ LLM}.
+\begin{center}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{\dimexpr\linewidth-6.4cm\relax}}
+\rowcolor{navy}\intest{Periodo} & \intest{Fase} & \intest{Che cosa succede} \\
+\endhead
+1943--74 & \textbf{Nascita e anni d'oro} & neurone di McCulloch-Pitts (1943), Turing, Shannon, perceptron, \textbf{Dartmouth 1956}: nasce il nome ``AI''. Grande ottimismo. \\
+1974--80 & \textcolor{rosso}{\textbf{Primo inverno}} & limiti del perceptron, poca potenza di calcolo, esplosione combinatoria, dataset piccoli. \\
+1980--87 & \textbf{Primavera}: sistemi esperti & i sistemi esperti si diffondono; \textbf{backpropagation} (Rumelhart, Hinton, Williams, 1986) riporta in vita le reti neurali. \\
+1987--93 & \textcolor{rosso}{\textbf{Secondo inverno}} & flop della ``Quinta generazione'' giapponese. \\
+1993--2011 & \textbf{Tempi moderni}: ML statistico & SVM, Random Forest, AdaBoost, HMM, reti bayesiane; feature progettate a mano (SIFT). \\
+2011--oggi & \textbf{Deep learning} & le CNN (LeCun, 1989) esplodono con \textbf{big data + GPU}: AlexNet (2012). Dal 2020 modelli generativi e LLM (ChatGPT 2022). \\
+\end{longtable}
+\end{center}
+
+\textit{Morale ricorrente}: le idee esistevano da decenni (backprop 1986, CNN 1989); per far funzionare tutto mancavano \textbf{dati} e \textbf{potenza di calcolo}.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\node[scatola] (i) at (0,0) {Idee\\{\footnotesize\color{grigio}backprop, CNN}};
+\node[scatola] (d) at (4.2,0) {Dati\\{\footnotesize\color{grigio}big data, ImageNet}};
+\node[scatola] (c) at (8.4,0) {Calcolo\\{\footnotesize\color{grigio}GPU}};
+\node[scatolaOut,minimum width=3.6cm] (dl) at (4.2,-1.9) {Deep learning (2012)};
+\draw[freccia] (i) -- (dl); \draw[freccia] (d) -- (dl); \draw[freccia] (c) -- (dl);
+\node[font=\sffamily\scriptsize,color=grigio] at (4.2,-0.95) {};
+\end{tikzpicture}
+\end{center}
+
+\begin{riapplica}[Come rispondere alla domanda sulle stagioni]
+Dai l'ordine con una data e un motivo per ciascuna fase:
+\emph{nascita (Dartmouth 1956) $\to$ primo inverno (limiti del perceptron) $\to$ sistemi esperti e backprop $\to$ secondo inverno (Quinta generazione) $\to$ ML statistico (SVM, ensemble) $\to$ deep learning (AlexNet 2012, GPU, big data) $\to$ LLM}.
 \end{riapplica}
 
 % ======================================================
@@ -128,26 +282,33 @@ Elenca le stagioni in ordine con una data e un motivo per ciascuna: \emph{nascit
 % ======================================================
 \subsection{Tappe storiche, LLM e AGI}
 
+Capitolo di contorno (non è mai uscito agli esami): bastano poche tappe e cosa avevano di ``learning''.
+
 \begin{center}
-\begin{tabularx}{\linewidth}{l l L}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.4cm} L}
 \rowcolor{navy}\intest{Anno} & \intest{Evento} & \intest{Dove sta il learning} \\
 1952--55 & Samuel, dama & primo programma di gioco che \textbf{apprende} \\
-1997 & Deep Blue batte Kasparov & parametri dello score appresi da partite di campioni \\
+1997 & Deep Blue batte Kasparov & ricerca esaustiva, ma parametri dello score appresi da partite di campioni \\
 2011 & Watson vince a Jeopardy & NLP + information retrieval + ML \\
-2012 & \textbf{AlexNet} vince ImageNet & inizio della rivoluzione deep learning (CNN + big data + GPU) \\
+2012 & \textbf{AlexNet} vince ImageNet & inizio del deep learning (CNN + big data + GPU) \\
 2016 & \textbf{AlphaGo} batte Lee Sedol & prima supervisionato, poi \textbf{reinforcement learning} contro sé stesso \\
-2020--22 & GPT-3 $\to$ ChatGPT & Transformer, $\sim$45 TB di testo \\
+2020--22 & GPT-3 $\to$ ChatGPT & Transformer, circa 45 TB di testo \\
 \end{tabularx}
 \end{center}
 
 \begin{itemize}
 \item \textbf{LLM}: modelli generativi basati su \textbf{Transformer}, addestrati a \textbf{predire la parola successiva}; mostrano capacità di ragionamento inattese.
-\item \textbf{Test di Turing}: capire dialogando se l'interlocutore è umano o macchina; criticato perché si può rispondere bene senza essere intelligenti.
-\item \textbf{AGI}: compiti generici a livello umano medio. \textbf{ASI}: meglio dei migliori umani ovunque. \textbf{Singolarità}: una macchina più intelligente progetta macchine migliori $\Rightarrow$ crescita esponenziale.
+\item \textbf{Test di Turing}: capire dialogando se l'interlocutore è umano o macchina. Criticato: si può rispondere bene senza essere intelligenti.
+\item \textbf{AGI}: compiti generici a livello umano medio. \textbf{ASI}: meglio dei migliori umani in ogni ambito. \textbf{Singolarità}: una macchina più intelligente progetta macchine ancora migliori, con crescita esponenziale.
 \item \textbf{Potenza di calcolo $\neq$ intelligenza}: l'hardware cresce (legge di Moore), ma il deep learning ha fatto progressi soprattutto nell'intelligenza \textbf{percettiva}.
 \item Turing Award 2018: \textbf{LeCun, Hinton, Bengio}.
 \end{itemize}
 
+% ======================================================
+%
+% DOMANDE D'ESAME
+%
+% ======================================================
 \begin{domande}
 \dom{Indicare le principali “stagioni” nello sviluppo dell’intelligenza artificiale e machine learning.}{3}{22/06/2018, 12/07/2021, 31/01/2025}
 \dom{Fare esempi pratici di ragionamento induttivo e deduttivo.}{3}{10/09/2018, 08/02/2022, 12/06/2025}
