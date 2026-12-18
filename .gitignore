@@ -29,3 +29,6 @@ Experiments/
 
 # Submission archives
 *.zip
+
+# LaTeX build output
+notes/out/

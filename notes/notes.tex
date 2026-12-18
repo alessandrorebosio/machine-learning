@@ -1,0 +1,188 @@
+% =====================================================================
+%  Machine Learning — Appunti per l'esame
+%  Compilare da questa cartella: latexmk -pdf notes.tex
+% =====================================================================
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[shorthands=off,italian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2cm,right=2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{bm}
+\usepackage{pifont}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{graphicx}
+\graphicspath{ {./resources/} }
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage[hidelinks,unicode,bookmarksopen]{hyperref}
+
+% ---------------------------------------------------------------- colori
+\definecolor{navy}{HTML}{3A1C4A}
+\definecolor{parteuno}{HTML}{B0204E}
+\definecolor{partedue}{HTML}{0F7B8A}
+\definecolor{partetre}{HTML}{8C6D1F}
+\definecolor{partequattro}{HTML}{5E8C3E}
+\definecolor{partecinque}{HTML}{2E5C9A}
+\definecolor{oro}{HTML}{E76F51}
+\definecolor{grigio}{HTML}{7A6E78}
+\definecolor{bannerbg}{HTML}{F6F0F3}
+\definecolor{zebra}{HTML}{F9F4F7}
+\definecolor{codebg}{HTML}{F8F5F8}
+\definecolor{codebar}{HTML}{C7B3C4}
+\definecolor{codetxt}{HTML}{8A2B4B}
+\definecolor{notabg}{HTML}{F4ECF2}
+\definecolor{warnbg}{HTML}{FDEFEA}
+\definecolor{esbg}{HTML}{EEF5EE}
+\definecolor{verde}{HTML}{3F8F4F}
+\definecolor{rosso}{HTML}{C62828}
+\colorlet{partcol}{navy}
+% alias usati nelle figure
+\colorlet{accent}{navy}
+\colorlet{riapBg}{notabg}
+\colorlet{riapFr}{parteuno}
+\colorlet{attBg}{warnbg}
+\colorlet{attFr}{oro}
+\definecolor{posC}{HTML}{2F6DB5}
+\colorlet{negC}{rosso}
+
+% ---------------------------------------------------------------- simboli
+\newcommand{\stella}{\textcolor{oro}{\ding{72}}}
+\newcommand{\imp}{\stella}
+\newcommand{\ok}{\textcolor{verde}{\ding{51}}}
+\newcommand{\ko}{\textcolor{rosso}{\ding{55}}}
+
+% ---------------------------------------------------------------- matematica
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vw}{\mathbf{w}}
+\newcommand{\vy}{\mathbf{y}}
+\newcommand{\va}{\mathbf{a}}
+\newcommand{\vb}{\mathbf{b}}
+\newcommand{\vmu}{\boldsymbol{\mu}}
+\newcommand{\vbeta}{\boldsymbol{\beta}}
+\newcommand{\valpha}{\boldsymbol{\alpha}}
+\newcommand{\vtheta}{\boldsymbol{\theta}}
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+% ---------------------------------------------------------------- testo
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\code}[1]{\texttt{\textcolor{codetxt}{#1}}}
+
+% ---------------------------------------------------------------- titoli
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2ex \@plus -1ex}{1.2ex}%
+  {\sffamily\Large\bfseries\color{navy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.4ex \@plus -1ex \@minus -.2ex}{1.2ex}%
+  {\sffamily\Large\bfseries\color{partcol}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2.6ex \@plus -1ex \@minus -.2ex}{0.6ex}%
+  {\sffamily\large\bfseries\color{navy}}}
+\renewcommand\l@section[2]{\addvspace{5pt}\@dottedtocline{1}{0pt}{0pt}{\sffamily #1}{\sffamily #2}}
+\makeatother
+\newcommand{\tocnum}[2]{\makebox[1.4cm][l]{\textcolor{#1}{\sffamily\bfseries #2}}}
+
+% ---------------------------------------------------------------- elenchi
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\setlist[itemize,1]{label=\textcolor{partcol}{\textbullet}}
+\setlist[itemize,2]{label=\textcolor{grigio}{--}}
+\setlist[itemize,3]{label=\textcolor{grigio}{\textperiodcentered}}
+\setlist[enumerate,1]{label=\textcolor{partcol}{\sffamily\bfseries\arabic*.}}
+
+% ---------------------------------------------------------------- intestazioni
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{bannerbg}\hrule width\headwidth height 1pt}}
+\fancyhead[L]{\sffamily\footnotesize\color{grigio}\leftmark}
+\fancyhead[R]{\sffamily\footnotesize\color{grigio}Machine Learning · Appunti}
+\fancyfoot[C]{\sffamily\footnotesize\color{grigio}\thepage}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+
+% ---------------------------------------------------------------- banner capitolo
+% \modulo{numero}{titolo}{colore}{sottotitolo}
+\newcommand{\modulo}[4]{%
+  \clearpage
+  \colorlet{partcol}{#3}%
+  \markboth{#1\quad #2}{#1\quad #2}%
+  \phantomsection
+  \addcontentsline{toc}{section}{\protect\texorpdfstring{\protect\tocnum{#3}{#1}}{}#2}%
+  \noindent\begin{tikzpicture}
+    \node[fill=#3, text=white, minimum width=2.8cm, minimum height=2.6cm, inner sep=0,
+          font=\sffamily\bfseries\fontsize{30}{30}\selectfont] (n) {#1};
+    \node[fill=bannerbg, anchor=north west, minimum height=2.6cm, inner xsep=0.45cm,
+          text width={\linewidth-2.8cm-0.9cm-0.8pt}, align=left] at (n.north east)
+      {{\sffamily\bfseries\scriptsize\color{#3}\MakeUppercase{#4}}\\[5pt]
+       {\sffamily\bfseries\LARGE\color{navy}#2}};
+  \end{tikzpicture}\par\medskip}
+
+% ---------------------------------------------------------------- riquadri (barra laterale)
+\newsavebox{\boxcontent}
+% #1 sfondo, #2 barra, #3 titolo (può essere vuoto)
+\newenvironment{barbox}[3]{%
+  \def\bbBg{#1}\def\bbBar{#2}%
+  \begin{lrbox}{\boxcontent}\begin{minipage}{\dimexpr\linewidth-17pt\relax}%
+  \setlength{\parskip}{3pt}\small
+  \ifx&#3&\else{\sffamily\bfseries\color{#2}#3}\par\fi
+}{%
+  \end{minipage}\end{lrbox}%
+  \par\smallskip\noindent
+  \begin{tikzpicture}
+    \node[fill=\bbBg, inner sep=6pt, inner xsep=8pt] (b) {\usebox{\boxcontent}};
+    \fill[\bbBar] (b.north west) rectangle ([xshift=3pt]b.south west);
+  \end{tikzpicture}\par\smallskip
+}
+\newenvironment{intro}{\begin{barbox}{bannerbg}{partcol}{Filo logico della lezione}}{\end{barbox}}
+\newenvironment{riapplica}[1][Come riapplicarlo]{\begin{barbox}{notabg}{parteuno}{\ding{43}\ #1}}{\end{barbox}}
+\newenvironment{attenzione}[1][Attenzione]{\begin{barbox}{warnbg}{oro}{\ding{110}\ #1}}{\end{barbox}}
+\newenvironment{esempio}[1][]{\begin{barbox}{esbg}{verde}{Esempio svolto\ifx&#1&\else\ \textcolor{grigio}{·}\ \textcolor{navy}{\mdseries #1}\fi}}{\end{barbox}}
+
+% checklist finale
+\newenvironment{checklist}{%
+  \par\needspace{5\baselineskip}\medskip\noindent
+  {\sffamily\bfseries\large\color{partcol}\ding{51}\ Checklist per l'esame}\par\smallskip
+  \begin{itemize}[label=\textcolor{partcol}{$\square$},leftmargin=1.6em]
+}{\end{itemize}}
+
+% ---------------------------------------------------------------- tabelle
+\newcommand{\intest}[1]{\leavevmode\color{white}\sffamily\bfseries\small #1}
+\rowcolors{2}{white}{zebra}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------------------------------------------------------------- codice
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=l, framerule=3pt, rulecolor=\color{codebar},
+  framesep=8pt, xleftmargin=11pt, aboveskip=8pt, belowskip=6pt,
+  columns=flexible, keepspaces=true,
+  breaklines=true, showstringspaces=false,
+  commentstyle=\color{grigio},
+  literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+           {≠}{{$\neq$}}1 {←}{{$\leftarrow$}}1 {α}{{$\alpha$}}1 {μ}{{$\mu$}}1 {Σ}{{$\Sigma$}}1
+}
+
+\begin{document}
+\input{chapters/0-Cover}
+
+\input{chapters/1-Introduzione}
+\input{chapters/2-Fondamenti}
+\input{chapters/3-Classificazione}
+
+\end{document}

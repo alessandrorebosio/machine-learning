@@ -1,0 +1,159 @@
+% ======================================================
+%
+% CHAPTER 1 - INTRODUZIONE
+%
+% ======================================================
+\modulo{1}{Introduzione al Machine Learning}{parteuno}{Parte 1 · Le basi}
+
+\begin{intro}
+Capitolo solo di teoria: agli esami non è mai uscito un esercizio.
+Contano induzione/deduzione (3 volte), le stagioni dell'AI (3 volte) e la forza bruta (2 volte).
+Il resto è contorno: tenerlo breve.
+\end{intro}
+
+% ======================================================
+%
+% 1.1 - RAGIONAMENTO
+%
+% ======================================================
+\subsection{Tre modi di ragionare \imp\imp}
+
+Schema \textbf{regola} ($C\to R$), \textbf{caso} ($C$), \textbf{risultato} ($R$).
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.1cm} L >{\raggedright\arraybackslash}p{2.6cm}}
+\rowcolor{navy}\intest{Tipo} & \intest{Da\ldots\ a\ldots} & \intest{Esempio} & \intest{Certo?} \\
+\textbf{Deduttivo} (Aristotele) & regola + caso $\to$ risultato & Tutti gli uomini sono mortali; Socrate è un uomo $\Rightarrow$ Socrate è mortale & \textbf{Sì}, ma non scopre nulla di nuovo \\
+\textbf{Induttivo} (Bacon, Galileo) & caso + risultato $\to$ \textbf{regola} & Socrate era un uomo; Socrate morì $\Rightarrow$ tutti gli uomini sono mortali & \textbf{No}, probabilistico \\
+\textbf{Abduttivo} (Peirce) & regola + risultato $\to$ \textbf{caso} & Tutti gli uomini sono mortali; Socrate morì $\Rightarrow$ Socrate era un uomo & \textbf{No} (Sherlock Holmes, dr.\ House) \\
+\end{tabularx}
+\end{center}
+
+\textbf{Il Machine Learning è ragionamento induttivo}: guarda esempi (casi + risultati) e ricava una regola generale che deve funzionare anche su dati nuovi. Quindi:
+\begin{itemize}
+\item può sbagliare (da premesse vere a conclusioni false);
+\item la qualità dipende da \textbf{quanti} esempi ci sono e da quanto sono \textbf{rappresentativi}.
+\end{itemize}
+
+L'\textbf{analogia} è una forma potente di induzione (portare concetti da un dominio a un altro): è alla base della ``creatività artificiale'' (style transfer, Stable Diffusion, musica generata).
+
+\begin{esempio}[domanda d'esame]
+\emph{Esempi di ragionamento induttivo e deduttivo.}
+Deduttivo: ``tutti gli uomini sono mortali, Socrate è un uomo, quindi è mortale''.
+Induttivo: ``ho visto molti cigni e erano tutti bianchi, quindi i cigni sono bianchi''.
+Il ML è induttivo: apprende la regola dagli esempi.
+\end{esempio}
+
+\begin{riapplica}
+Davanti a un problema chiediti: ho la regola e devo applicarla (deduzione $\to$ algoritmo classico) oppure ho solo esempi e devo \emph{trovare} la regola (induzione $\to$ ML)?
+\end{riapplica}
+
+% ======================================================
+%
+% 1.2 - AI / ML / DL
+%
+% ======================================================
+\subsection{AI, ML, Deep Learning: chi contiene chi}
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw[accent,fill=riapBg,rounded corners] (0,0) rectangle (12,4.6);
+\node[anchor=north west] at (0.1,4.55) {\textbf{Artificial Intelligence}};
+\node[anchor=north west,align=left,text width=3.6cm] at (0.2,3.9) {\textit{AI simbolica}: ricerca, giochi, logica, Prolog, sistemi esperti, reti bayesiane};
+\draw[accent,fill=white,rounded corners] (4.2,0.3) rectangle (11.8,4.0);
+\node[anchor=north west] at (4.3,3.95) {\textbf{Machine Learning} \textit{(AI subsimbolica)}};
+\draw[accent,fill=riapBg,rounded corners] (5.0,0.5) rectangle (11.6,3.3);
+\node[anchor=north west] at (5.1,3.25) {\textbf{Neural Networks}};
+\draw[accent,fill=white,rounded corners] (6.0,0.7) rectangle (11.4,2.6);
+\node[anchor=north west] at (6.1,2.55) {\textbf{Deep Learning}};
+\draw[accent,fill=attBg,rounded corners] (7.2,0.9) rectangle (11.2,1.9);
+\node at (9.2,1.4) {\textbf{Generative AI}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Definizione di ML} (Michie, 1991): un modello che \emph{impara dagli esempi a migliorare le proprie prestazioni nella gestione di nuovi dati provenienti dalla stessa sorgente}. Parole chiave: \textbf{training} sugli esempi $\to$ \textbf{generalizzazione} a dati nuovi \textbf{dello stesso dominio}.
+
+\textbf{Perché usare il ML?}
+\begin{itemize}
+\item Gestisce problemi troppo complessi da modellare a mano.
+\item Si ``programma'' con i dati invece che con le regole.
+\item Permette di esplorare i dati (data mining) senza programmazione esplicita.
+\item Addestramento \textbf{end-to-end} (es.\ guida autonoma: dai pixel allo sterzo).
+\end{itemize}
+
+% ======================================================
+%
+% 1.3 - FORZA BRUTA
+%
+% ======================================================
+\subsection{Forza bruta e intelligenza \imp}
+
+\begin{itemize}
+\item \textbf{Brute force}: enumerare tutte le soluzioni (es.\ problema delle 8 regine). Funziona solo se lo spazio è piccolo.
+\item Di solito si usano \textbf{euristiche} per ridurre i casi da valutare.
+\item \textbf{Weak AI}: sistemi che risolvono problemi complessi senza ragionare né ``capire''.
+\item Giochi a scacchiera: ogni posizione ha uno \emph{score}. \textbf{Minimax} sceglie la mossa ottima se si può esplorare tutto l'albero; altrimenti si pota (\textbf{alpha-beta pruning}) e si valuta prima della fine, quindi la scelta è solo localmente ottima.
+\end{itemize}
+
+\begin{esempio}[domanda d'esame]
+\emph{La forza bruta è AI?} In genere no: sfrutta solo la potenza di calcolo, non c'è apprendimento né generalizzazione. Deep Blue (1997) è il caso limite: ricerca esaustiva con profondità 6--8, ma i \textbf{parametri dello score} sono appresi da partite di campioni.
+\end{esempio}
+
+% ======================================================
+%
+% 1.4 - STAGIONI
+%
+% ======================================================
+\subsection{Le stagioni dell'AI \imp\imp}
+
+\begin{enumerate}
+\item \textbf{1940--74, nascita e anni d'oro}: Turing, Shannon, neurone di McCulloch-Pitts (1943), perceptron, \textbf{Dartmouth 1956} (nasce il nome ``AI''). Grande ottimismo.
+\item \textbf{1974--80, primo inverno}: poca potenza di calcolo, esplosione combinatoria, dataset piccoli, limiti del perceptron.
+\item \textbf{1980--87, primavera}: sistemi esperti; \textbf{backpropagation} (Rumelhart, Hinton, Williams, 1986).
+\item \textbf{1987--93, secondo inverno}: flop della ``Quinta generazione'' giapponese.
+\item \textbf{1993--2011, tempi moderni}: SVM, Random Forest, AdaBoost, HMM, reti bayesiane, feature hand-crafted (SIFT).
+\item \textbf{2011--oggi, deep learning}: le CNN (LeCun, 1989) esplodono grazie a \textbf{big data + GPU}; dal 2020 modelli generativi e LLM.
+\end{enumerate}
+
+\textit{Morale ricorrente}: le idee spesso esistono da decenni; mancavano \textbf{dati} e \textbf{calcolo}.
+
+\begin{riapplica}[Come rispondere]
+Elenca le stagioni in ordine con una data e un motivo per ciascuna: \emph{nascita (Dartmouth) $\to$ inverno (perceptron) $\to$ sistemi esperti e backprop $\to$ inverno $\to$ ML statistico (SVM, ensemble) $\to$ deep learning (AlexNet, GPU, big data) $\to$ LLM}.
+\end{riapplica}
+
+% ======================================================
+%
+% 1.5 - CONTORNO
+%
+% ======================================================
+\subsection{Tappe storiche, LLM e AGI}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l l L}
+\rowcolor{navy}\intest{Anno} & \intest{Evento} & \intest{Dove sta il learning} \\
+1952--55 & Samuel, dama & primo programma di gioco che \textbf{apprende} \\
+1997 & Deep Blue batte Kasparov & parametri dello score appresi da partite di campioni \\
+2011 & Watson vince a Jeopardy & NLP + information retrieval + ML \\
+2012 & \textbf{AlexNet} vince ImageNet & inizio della rivoluzione deep learning (CNN + big data + GPU) \\
+2016 & \textbf{AlphaGo} batte Lee Sedol & prima supervisionato, poi \textbf{reinforcement learning} contro sé stesso \\
+2020--22 & GPT-3 $\to$ ChatGPT & Transformer, $\sim$45 TB di testo \\
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item \textbf{LLM}: modelli generativi basati su \textbf{Transformer}, addestrati a \textbf{predire la parola successiva}; mostrano capacità di ragionamento inattese.
+\item \textbf{Test di Turing}: capire dialogando se l'interlocutore è umano o macchina; criticato perché si può rispondere bene senza essere intelligenti.
+\item \textbf{AGI}: compiti generici a livello umano medio. \textbf{ASI}: meglio dei migliori umani ovunque. \textbf{Singolarità}: una macchina più intelligente progetta macchine migliori $\Rightarrow$ crescita esponenziale.
+\item \textbf{Potenza di calcolo $\neq$ intelligenza}: l'hardware cresce (legge di Moore), ma il deep learning ha fatto progressi soprattutto nell'intelligenza \textbf{percettiva}.
+\item Turing Award 2018: \textbf{LeCun, Hinton, Bengio}.
+\end{itemize}
+
+\begin{checklist}
+\item So spiegare deduzione, induzione e abduzione con un esempio mio.
+\item So dire perché il ML è induttivo e cosa implica.
+\item So disegnare la gerarchia AI $\supset$ ML $\supset$ NN $\supset$ DL $\supset$ GenAI.
+\item So dire se la forza bruta è AI e perché.
+\item So raccontare le stagioni dell'AI con date ed eventi.
+\item So citare 3--4 tappe storiche e cosa avevano di ``learning''.
+\item So spiegare cos'è un LLM e perché potenza di calcolo non significa intelligenza.
+\end{checklist}

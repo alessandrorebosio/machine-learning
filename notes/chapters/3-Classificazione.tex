@@ -1,0 +1,257 @@
+% ======================================================
+%
+% CHAPTER 3 - CLASSIFICAZIONE (PARTE 1)
+%
+% ======================================================
+\modulo{3}{Classificazione: Bayes, Parzen, k-NN}{parteuno}{Parte 2 · Classificazione}
+
+\begin{intro}
+Capitolo molto numerico: 5 tipi di esercizio ricorrenti (Bayes multinormale, media e covarianza,
+$\Sigma=\mathbf I$, operazioni del NN, k-NN su grafico).
+Nel compito vengono date la densità multinormale, la covarianza e le semplificazioni per $\Sigma$ diagonale.
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Bayes} è il classificatore ottimo\ldots\ se conosco le distribuzioni.
+\item Le distribuzioni le \textbf{stimo}: in modo \textbf{parametrico} (assumo gaussiane) o \textbf{non parametrico} (Parzen).
+\item Il \textbf{k-NN} salta la stima e approssima direttamente la posteriori.
+\end{enumerate}
+\end{intro}
+
+\tikzset{
+  sq/.style={draw=accent,fill=accent!55,rectangle,minimum size=5pt,inner sep=0pt},
+  tri/.style={draw=oro,fill=oro!60,regular polygon,regular polygon sides=3,minimum size=8pt,inner sep=0pt}
+}
+
+% ======================================================
+%
+% 3.1 - APPROCCIO BAYESIANO
+%
+% ======================================================
+\subsection{Approccio bayesiano \imp\imp}
+
+Con $s$ classi $w_1,\dots,w_s$ e pattern $\vx\in\R^d$:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l l L}
+\rowcolor{navy}\intest{Simbolo} & \intest{Nome} & \intest{Significato a parole} \\
+$P(w_i)$ & probabilità \textbf{a priori} & frequenza della classe, \emph{prima} di guardare $\vx$ \\
+$p(\vx\mid w_i)$ & densità \textbf{condizionale} & quanto $\vx$ è ``tipico'' per la classe $w_i$ (la distribuzione della classe) \\
+$p(\vx)$ & densità \textbf{assoluta} & quanto è probabile $\vx$ in generale \\
+$P(w_i\mid\vx)$ & probabilità \textbf{a posteriori} & \textbf{ciò che vogliamo}: visto $\vx$, quanto è probabile $w_i$ \\
+\end{tabularx}
+\end{center}
+
+\[
+P(w_i\mid\vx)=\frac{p(\vx\mid w_i)\,P(w_i)}{p(\vx)},\qquad p(\vx)=\sum_{j=1}^{s}p(\vx\mid w_j)\,P(w_j)
+\]
+\[
+\text{classe}=\argmax_{i}P(w_i\mid\vx)=\argmax_{i}\;p(\vx\mid w_i)\,P(w_i)
+\]
+
+\begin{itemize}
+\item Il denominatore $p(\vx)$ è uguale per tutte le classi: serve solo per avere le posteriori come vere probabilità (somma 1).
+\item Con \textbf{priori uguali} basta $\argmax_i p(\vx|w_i)$.
+\item Bayes è \textbf{ottimo}: minimizza la probabilità d'errore, se le densità sono note.
+\end{itemize}
+
+\begin{riapplica}
+(1) priori = frequenze; (2) likelihood di $\vx$ per ogni classe; (3) moltiplica; (4) dividi per la somma; (5) prendi il massimo.
+\end{riapplica}
+
+% ======================================================
+%
+% 3.2 - BAYES MULTINORMALE
+%
+% ======================================================
+\subsection{Bayes con la distribuzione multinormale \imp\imp}
+
+\[
+p(\vx\mid w_i)=\frac{1}{(2\pi)^{d/2}\,|\Sigma_i|^{1/2}}\;e^{-\frac12(\vx-\vmu_i)^t\,\Sigma_i^{-1}\,(\vx-\vmu_i)}
+\]
+
+\subsubsection*{Parametri e forma}
+\begin{itemize}
+\item \textbf{Parametri}: $\vmu$ ($d$ elementi) e $\Sigma$ ($d\times d$, simmetrica, definita positiva). Parametri indipendenti: $d+\frac{d(d+1)}{2}$ (es.\ $d=3$: $3+6=9$).
+\item \textbf{$\Sigma$} ha le varianze sulla diagonale e le covarianze fuori diagonale (correlazione tra coppie di componenti).
+\item \textbf{$\vmu$} dà la \textbf{posizione} del centro dell'ellissoide; \textbf{$\Sigma$} dà \textbf{forma e orientamento}: gli autovettori sono le direzioni degli assi, gli autovalori le loro lunghezze (varianze).
+\item $\Sigma$ diagonale $\Rightarrow$ assi paralleli agli assi coordinati. $\Sigma=\sigma^2\mathbf I$ $\Rightarrow$ sfera.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+\begin{scope}
+\foreach \r in {0.4,0.8,1.2} \draw[accent] (0,0) ellipse ({1.6*\r} and {0.8*\r});
+\draw[->,gray] (-2.2,0)--(2.2,0) node[right]{$x_1$}; \draw[->,gray] (0,-1.3)--(0,1.3) node[above]{$x_2$};
+\node at (0,-1.7) {$\sigma_{12}=0$: assi paralleli};
+\end{scope}
+\begin{scope}[xshift=5.2cm]
+\foreach \r in {0.4,0.8,1.2} \draw[accent,rotate=35] (0,0) ellipse ({1.6*\r} and {0.6*\r});
+\draw[->,gray] (-2.2,0)--(2.2,0) node[right]{$x_1$}; \draw[->,gray] (0,-1.3)--(0,1.3) node[above]{$x_2$};
+\node at (0,-1.7) {$\sigma_{12}>0$: correlazione positiva};
+\end{scope}
+\begin{scope}[xshift=10.4cm]
+\foreach \r in {0.4,0.8,1.2} \draw[accent,rotate=-35] (0,0) ellipse ({1.6*\r} and {0.6*\r});
+\draw[->,gray] (-2.2,0)--(2.2,0) node[right]{$x_1$}; \draw[->,gray] (0,-1.3)--(0,1.3) node[above]{$x_2$};
+\node at (0,-1.7) {$\sigma_{12}<0$: correlazione negativa};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsubsection*{Superficie decisionale}
+È il confine nello spazio delle feature tra le regioni assegnate a classi diverse: retta o curva in 2D, superficie in 3D.
+Con \textbf{$\Sigma$ uguali} è un \textbf{iperpiano} (lineare); con \textbf{$\Sigma$ diverse} è una \textbf{iperquadrica}.
+
+\subsubsection*{Esercizio 1: densità, posteriori e classe (6 volte)}
+
+\begin{riapplica}[Metodo]
+\begin{enumerate}[leftmargin=*]
+\item Calcola $\vx-\vmu_i$. Se $\Sigma$ è diagonale: inversa = reciproci della diagonale, determinante = prodotto della diagonale.
+\item Distanza di Mahalanobis al quadrato: $r^2=(\vx-\vmu_i)^t\,\Sigma_i^{-1}(\vx-\vmu_i)$.
+\item $p(\vx|w_i)=\dfrac{1}{(2\pi)^{d/2}|\Sigma_i|^{1/2}}\,e^{-r^2/2}$ \quad (con $d=2$: $\frac{1}{2\pi\sqrt{|\Sigma|}}$).
+\item $p(\vx)=\sum_i p(\vx|w_i)P(w_i)$, \quad $P(w_i|\vx)=\dfrac{p(\vx|w_i)P(w_i)}{p(\vx)}$.
+\item Classe = posteriori massima.
+\end{enumerate}
+\end{riapplica}
+
+\begin{esempio}[18/01/2023]
+$\vmu_0=[3.21,\,-0.57]$, $\Sigma_0=\mathrm{diag}(1/2,1/3)$, $P(w_0)=0.7$; \ $\vmu_1=[1.27,\,-2.14]$, $\Sigma_1=\mathrm{diag}(1,1/4)$, $P(w_1)=0.3$; \ $\vx=[3.80,\,-2.40]$.
+
+\textbf{Classe 0}: $\vx-\vmu_0=[0.59,-1.83]$, $\Sigma_0^{-1}=\mathrm{diag}(2,3)$, $|\Sigma_0|=0.167$, $r^2=2(0.59)^2+3(1.83)^2=10.74$, $p(\vx|w_0)=0.389\,e^{-5.37}=0.0018$.
+
+\textbf{Classe 1}: $\vx-\vmu_1=[2.53,-0.26]$, $\Sigma_1^{-1}=\mathrm{diag}(1,4)$, $|\Sigma_1|=0.25$, $r^2=6.67$, $p(\vx|w_1)=0.318\,e^{-3.34}=0.0113$.
+
+$p(\vx)=0.0018\cdot0.7+0.0113\cdot0.3=0.00465$; \ $P(w_0|\vx)=0.271$, $P(w_1|\vx)=0.729$ $\Rightarrow$ \textbf{classe 1}.
+\end{esempio}
+
+\subsubsection*{Esercizio 2: $\Sigma_i=\mathbf I$ e priori uguali (4 volte)}
+
+Con priori uguali conta solo $p(\vx|w_i)$; con $\Sigma=\mathbf I$ è massima quando è minima $(\vx-\vmu_i)^t(\vx-\vmu_i)$, cioè la \textbf{distanza euclidea al quadrato} dalla media. Si calcola $D^2(\vx,\vmu_i)$ per ogni classe e si sceglie il minimo.
+
+\begin{esempio}[16/07/2018]
+$D^2(\mathbf p_1,\vmu_{1,2,3})=\mathbf{19.39},\,32.86,\,58.61\Rightarrow$ classe 1; \ $D^2(\mathbf p_2,\cdot)=55.27,\,\mathbf{13.34},\,76.84\Rightarrow$ classe 2; \ $D^2(\mathbf p_3,\cdot)=\mathbf{47.58},\,81.11,\,96.80\Rightarrow$ classe 1.
+\end{esempio}
+
+\subsubsection*{Esercizio 3: vettore medio e matrice di covarianza (6 volte)}
+
+\[
+\mu_i=\frac1n\sum_{k=1}^n x_{ki},\qquad \sigma_{ij}=\sigma_{ji}=\frac1n\sum_{k=1}^n (x_{ki}-\mu_i)(x_{kj}-\mu_j)
+\]
+Si divide per $n$, non per $n-1$. La matrice è simmetrica: basta il triangolo superiore. Sulla diagonale ci sono le varianze.
+
+\begin{esempio}[15/02/2018 e 12/07/2021]
+$\{[4.8,1.3,6.9],[-0.7,1.8,3.2],[-5.8,9.6,6.5],[5.1,-5.3,-1.5]\}$
+
+$\vmu=[0.85,\ 1.85,\ 3.775]$, \quad
+$\Sigma=\begin{bmatrix}20.07&-21.00&-6.83\\-21.00&27.87&14.29\\-6.83&14.29&11.34\end{bmatrix}$
+\end{esempio}
+
+\begin{attenzione}[Mahalanobis]
+$r^2$ è l'esponente della gaussiana: stessa $r$ = stessa densità. Con $\Sigma=\mathbf I$ diventa la distanza euclidea. Rispetto all'euclidea pesa le componenti tenendo conto di varianze e correlazioni.
+\end{attenzione}
+
+% ======================================================
+%
+% 3.3 - PARZEN
+%
+% ======================================================
+\subsection{Approccio non parametrico: Parzen Window \imp}
+
+\textbf{Parametrico}: assumo la forma della distribuzione (es.\ multinormale) e ne stimo i parametri. Pochi gradi di libertà, meglio con training piccolo se la forma è plausibile.
+\textbf{Non parametrico}: nessuna ipotesi sulla forma, la densità si stima \emph{localmente} dai dati (Parzen, k-NN).
+
+\textbf{Idea}: se in una regione piccola di volume $V$ cadono $k$ degli $n$ pattern,
+\[
+p(\vx)\approx\frac{k}{n\,V}
+\]
+\begin{itemize}
+\item \textbf{Parzen}: volume \textbf{fisso} (finestra di lato $h$), si \textbf{conta} quanti pattern cadono dentro: $p_n(\vx)=\frac{1}{nV_n}\sum_i\varphi\!\left(\frac{\vx_i-\vx}{h_n}\right)$.
+\item \textbf{k-NN}: numero di pattern \textbf{fisso} ($k$), il \textbf{volume} si adatta.
+\end{itemize}
+
+\textbf{Finestra ipercubo contro multinormale}: l'ipercubo conta 0/1 e dà una stima a gradini. La finestra gaussiana pesa ogni pattern in base alla distanza e dà una stima continua e più liscia, ma ogni pattern contribuisce sempre e il costo è maggiore.
+
+\begin{itemize}
+\item $h$ \textbf{piccolo}: stima rumorosa, attaccata ai campioni (overfitting). $h$ \textbf{grande}: stima stabile ma sfocata. $h$ è un iperparametro.
+\item \textbf{Curse of dimensionality}: stimare densità peggiora con $d$ (punti sparsissimi); rimedio: riduzione di dimensionalità.
+\end{itemize}
+
+% ======================================================
+%
+% 3.4 - NN E K-NN
+%
+% ======================================================
+\subsection{Nearest Neighbor e k-NN \imp\imp}
+
+\textbf{1-NN}: assegna a $\vx$ la classe del pattern di training più vicino.
+\textbf{k-NN}: trova i $k$ vicini, ognuno vota la propria classe, vince la maggioranza. $k$ è un iperparametro, di solito $<10$, scelto sul validation set; con 2 classi si prende $k$ dispari per evitare pareggi.
+
+\begin{itemize}
+\item $k=1$: massima flessibilità, sensibile al rumore e agli outlier (overfitting). $k$ grande: confine più liscio (rischio underfitting).
+\item \textbf{Non c'è training}, ma ogni classificazione costa $O(n\cdot d)$ distanze: con training grandi è pesante. Rimedi: strutture di indicizzazione (\textbf{kd-tree}), prototipi (editing e condensing).
+\item Con training infinito l'errore dell'1-NN è al massimo 2 volte quello di Bayes.
+\end{itemize}
+
+\subsubsection*{Esercizio 4: numero di operazioni del NN (5 volte)}
+
+Si calcola la distanza da tutti gli $n$ pattern del training set. Ogni distanza euclidea richiede $d$ sottrazioni, $d$ moltiplicazioni (quadrati) e $d-1$ somme. La radice si omette (monotona).
+\[
+\text{somme}=(d-1)\,n,\qquad \text{sottrazioni}=d\,n,\qquad \text{moltiplicazioni}=d\,n
+\]
+
+\begin{esempio}[12/02/2024]
+$n=8000$, $d=7$: somme $6\cdot8000=48000$, sottrazioni $7\cdot8000=56000$, moltiplicazioni $56000$.
+\end{esempio}
+
+\subsubsection*{Esercizio 5: k-NN su grafico (5 volte)}
+
+Si disegnano cerchi centrati in $\otimes$ che contengano esattamente $k$ pattern; ognuno vota la propria classe e vince la maggioranza. Il risultato cambia spesso con $k$: per la motivazione conviene disegnare gli intorni.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.1]
+\foreach \p in {(0.5,0),(1.1,0.6),(0.4,1.25),(-1.3,-0.2),(0.9,-1.05),(2.0,1.4),(2.3,-0.5),(1.6,-1.6)} \node[sq] at \p {};
+\foreach \p in {(-0.45,0.65),(-0.3,-0.82),(-1.9,1.2),(-2.2,-0.9),(-1.6,-1.8),(-2.5,0.3)} \node[tri] at \p {};
+\node[font=\large] at (0,0) {$\otimes$};
+\draw[dashed] (0,0) circle (0.62);
+\draw[dash dot] (0,0) circle (0.97);
+\draw[dotted,very thick] (0,0) circle (1.5);
+\begin{scope}[xshift=2.9cm,yshift=0.5cm,font=\scriptsize]
+\draw[dashed] (0,0)--(0.5,0) node[right]{$k=1$: 1 quadrato $\Rightarrow$ \textbf{quadrato}};
+\draw[dash dot] (0,-0.45)--(0.5,-0.45) node[right]{$k=3$: 1 quadrato, 2 triangoli $\Rightarrow$ \textbf{triangolo}};
+\draw[dotted,very thick] (0,-0.9)--(0.5,-0.9) node[right]{$k=7$: 5 quadrati, 2 triangoli $\Rightarrow$ \textbf{quadrato}};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+% ======================================================
+%
+% 3.5 - METRICHE
+%
+% ======================================================
+\subsection{Metriche (distanze) e normalizzazione}
+
+Il k-NN dipende tutto dalla distanza. \textbf{Minkowski}: $L_k(\va,\vb)=\big(\sum_i|a_i-b_i|^k\big)^{1/k}$; $L_1$ = Manhattan, $L_2$ = \textbf{euclidea}.
+
+Con feature su scale diverse (altezza 140--210, piede 20--40) l'euclidea fa pesare di più quella con numeri grandi. Si \textbf{normalizza}:
+\[
+\text{Min-max: } x'=\frac{x-min_i}{max_i-min_i}\qquad\qquad
+\text{Standardizzazione: } x'=\frac{x-mean_i}{stddev_i}
+\]
+
+\begin{attenzione}
+I parametri (min, max, media, deviazione standard) si calcolano \textbf{solo sul training} e si applicano a train, validation e test, altrimenti l'informazione del test ``trapela'' nel training (\emph{data leakage}).
+\end{attenzione}
+
+La \textbf{distanza coseno} guarda solo l'angolo e ignora la lunghezza: adatta ai testi. $CosSim=\frac{\va^t\vb}{\norm{\va}\norm{\vb}}$, $CosDist=1-CosSim$.
+
+\begin{checklist}
+\item So scrivere Bayes e spiegare a parole priori, condizionale e posteriori.
+\item So calcolare densità, posteriori e classe con la multinormale ($\Sigma$ diagonale).
+\item So il caso $\Sigma=\mathbf I$ con priori uguali: media più vicina.
+\item So calcolare vettore medio e covarianza (divido per $n$).
+\item So quanti parametri indipendenti ha una multinormale: $d+d(d+1)/2$.
+\item So dire come $\vmu$ e $\Sigma$ cambiano posizione e forma dell'ellissoide.
+\item So cos'è una superficie decisionale e quando è lineare o quadratica.
+\item So distinguere parametrico e non parametrico, Parzen e k-NN, ipercubo e gaussiana.
+\item So contare le operazioni del NN: $(d-1)n$ somme, $dn$ sottrazioni, $dn$ moltiplicazioni.
+\item So classificare col k-NN su un grafico disegnando gli intorni.
+\item So perché normalizzare e su quali dati calcolare i parametri.
+\end{checklist}
