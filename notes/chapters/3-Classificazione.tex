@@ -242,16 +242,24 @@ I parametri (min, max, media, deviazione standard) si calcolano \textbf{solo sul
 
 La \textbf{distanza coseno} guarda solo l'angolo e ignora la lunghezza: adatta ai testi. $CosSim=\frac{\va^t\vb}{\norm{\va}\norm{\vb}}$, $CosDist=1-CosSim$.
 
-\begin{checklist}
-\item So scrivere Bayes e spiegare a parole priori, condizionale e posteriori.
-\item So calcolare densità, posteriori e classe con la multinormale ($\Sigma$ diagonale).
-\item So il caso $\Sigma=\mathbf I$ con priori uguali: media più vicina.
-\item So calcolare vettore medio e covarianza (divido per $n$).
-\item So quanti parametri indipendenti ha una multinormale: $d+d(d+1)/2$.
-\item So dire come $\vmu$ e $\Sigma$ cambiano posizione e forma dell'ellissoide.
-\item So cos'è una superficie decisionale e quando è lineare o quadratica.
-\item So distinguere parametrico e non parametrico, Parzen e k-NN, ipercubo e gaussiana.
-\item So contare le operazioni del NN: $(d-1)n$ somme, $dn$ sottrazioni, $dn$ moltiplicazioni.
-\item So classificare col k-NN su un grafico disegnando gli intorni.
-\item So perché normalizzare e su quali dati calcolare i parametri.
-\end{checklist}
+\begin{domande}
+\dom{Nel classificatore di Bayes cosa si intende per densità di probabilità condizionale e probabilità a priori.}{2}{10/09/2018, 21/07/2023}
+\dom{Indicare la formula di Bayes per la probabilità a posteriori, definendo i termini.}{2}{22/01/2020, 10/01/2024}
+\dom{Cosa si intende per approccio parametrico e non-parametrico nell’ambito della classificazione? Fare un esempio di classificatore parametrico e non parametrico.}{2}{20/02/2020, 19/06/2024}
+\dom{La posizione e forma dell’ellissoide di una distribuzione multinormale come è influenzata da $\mu$ e $\Sigma$?}{2}{17/02/2021, 19/07/2024}
+\dom{In classificazione cosa si intende per superficie decisionale o di separazione? Riportare anche un esempio grafico.}{2}{23/06/2021, 12/09/2024}
+\dom{Quali sono i parametri di una distribuzione multinormale? Per ciascun parametro specificare la dimensionalità.}{2}{13/09/2021, 22/07/2025}
+\dom{La densità locale di pattern con quali metodi (parametrici e non-parametrici) può essere stimata? Fare un esempio.}{1}{13/06/2022}
+\dom{Dal punto di vista pratico nell’approccio di Parzen che differenza c’è se si usa una funzione finestra ipercubo piuttosto che multinormale?}{1}{13/07/2022}
+\dom{Quanti sono i parametri indipendenti di una distribuzione multinormale nel caso 3-dimensionale? Motivare la risposta.}{1}{01/09/2022}
+\dom{Come classifica i pattern un classificatore K-NN? Discutere la complessità computazionale.}{1}{18/01/2023}
+\dom{Che cosa denota la matrice $\Sigma$ nella definizione della distribuzione multinormale?}{1}{15/02/2023}
+\end{domande}
+
+\begin{esercizi}
+\dom{Bayes multinormale: densità condizionali, posteriori e classe}{6}{07/12/2016, 17/07/2017, 19/06/2019, 13/01/2021, 18/01/2023, 31/01/2025}
+\dom{Vettore medio e matrice di covarianza}{6}{20/01/2017, 15/02/2018, 10/09/2019, 12/07/2021, 09/06/2023, 12/06/2025}
+\dom{Nearest Neighbor: numero di operazioni}{5}{23/06/2017, 22/01/2019, 13/01/2021, 12/09/2022, 12/02/2024}
+\dom{k-NN su grafico con diversi valori di $k$}{5}{22/01/2018, 12/02/2019, 08/02/2022, 27/07/2023, 12/02/2025}
+\dom{Bayes multinormale con $\Sigma_i=\mathbf I$ e priori uguali}{4}{17/02/2017, 16/07/2018, 19/01/2022, 12/09/2023}
+\end{esercizi}

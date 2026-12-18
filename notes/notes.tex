@@ -153,12 +153,18 @@
 \newenvironment{attenzione}[1][Attenzione]{\begin{barbox}{warnbg}{oro}{\ding{110}\ #1}}{\end{barbox}}
 \newenvironment{esempio}[1][]{\begin{barbox}{esbg}{verde}{Esempio svolto\ifx&#1&\else\ \textcolor{grigio}{·}\ \textcolor{navy}{\mdseries #1}\fi}}{\end{barbox}}
 
-% checklist finale
-\newenvironment{checklist}{%
-  \par\needspace{5\baselineskip}\medskip\noindent
-  {\sffamily\bfseries\large\color{partcol}\ding{51}\ Checklist per l'esame}\par\smallskip
-  \begin{itemize}[label=\textcolor{partcol}{$\square$},leftmargin=1.6em]
-}{\end{itemize}}
+% domande ed esercizi d'esame (a fine capitolo)
+\newcommand{\dom}[3]{\item #1 \hfill{\sffamily\small\color{partcol}\textbf{#2$\times$}}\\{\footnotesize\color{grigio}#3}}
+\newenvironment{domande}{%
+  \par\needspace{6\baselineskip}\medskip\noindent
+  {\sffamily\bfseries\large\color{partcol}\ding{110}\ Domande di teoria uscite all'esame}\par\smallskip
+  \begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+}{\end{enumerate}}
+\newenvironment{esercizi}{%
+  \par\needspace{6\baselineskip}\medskip\noindent
+  {\sffamily\bfseries\large\color{partcol}\ding{110}\ Esercizi usciti all'esame}\par\smallskip
+  \begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+}{\end{enumerate}}
 
 % ---------------------------------------------------------------- tabelle
 \newcommand{\intest}[1]{\leavevmode\color{white}\sffamily\bfseries\small #1}

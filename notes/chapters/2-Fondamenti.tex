@@ -245,14 +245,21 @@ L'accuratezza di train non si avvicina al 100\% & \textbf{pochi gradi di libert�
 \item \textbf{Consigli pratici}: dati rappresentativi, valutazione automatizzata, stesso protocollo per confrontare sistemi, data-centric meglio di model-centric.
 \end{itemize}
 
-\begin{checklist}
-\item So definire training, validation e test set e come dividerli.
-\item So fare l'esercizio k-fold: run, pattern di training e di validation.
-\item So spiegare perché la k-fold è meglio di un singolo split.
-\item So distinguere parametri e iperparametri, con esempi e come si ottimizzano.
-\item So distinguere supervisionato e non supervisionato, classificazione e regressione, con esempi.
-\item So dare esempi di pattern numerici, categorici e sequenze.
-\item So spiegare overfitting, cause e rimedi, e disegnare le curve di train e validation.
-\item So costruire la matrice di confusione (anche normalizzata) e calcolare l'accuratezza.
-\item So spiegare cos'è una loss e disegnare l'andamento di loss e accuratezza fino alla convergenza.
-\end{checklist}
+\begin{domande}
+\dom{Dare la definizione di Training, Validation e Test set e discutere una possibile suddivisione dei dati nei tre insiemi.}{3}{07/12/2016, 10/09/2019, 21/07/2023}
+\dom{Fare esempi pratici di pattern numerici, categorici e di sequenze.}{3}{20/01/2017, 22/01/2020, 27/07/2023}
+\dom{Cosa si intende per iperparametri? Fornire esempi pratici di iperparametri. Come si ottimizzano?}{3}{17/02/2017, 13/01/2021, 12/09/2023}
+\dom{Nell’ambito dell’apprendimento automatico cosa si intende per generalizzazione e overfitting?}{3}{17/07/2017, 12/07/2021, 12/06/2025}
+\dom{Definire cosa si intende per apprendimento supervisionato e non supervisionato.}{3}{22/01/2018, 23/06/2021, 12/09/2024}
+\dom{Cosa si intende per K-fold cross-validation? Quali sono i vantaggi rispetto a un semplice split a due dei dati di training?}{3}{15/02/2018, 19/01/2022, 22/07/2025}
+\dom{Definire i problemi di Classificazione e Regressione evidenziandone le differenze e fornendo per ciascuno esempi reali della loro applicazione.}{2}{22/06/2018, 13/06/2022}
+\dom{Come si misurano le prestazioni di un classificatore?}{2}{10/09/2018, 13/07/2022}
+\dom{Nell’ambito dell’apprendimento automatico quali sono le principali cause di overfitting?}{2}{22/01/2019, 01/09/2022}
+\dom{Cosa si intende per funzione obiettivo e loss function?}{2}{12/02/2019, 12/09/2022}
+\dom{Cosa si intende per convergenza di un algoritmo di apprendimento iterativo? Accuratezza e loss come si comportano durante le iterazioni in caso di convergenza. Disegnare un semplice grafico.}{2}{19/06/2019, 18/01/2023}
+\end{domande}
+
+\begin{esercizi}
+\dom{K-fold cross-validation: numero di run e dimensioni di training e validation}{5}{23/06/2017, 16/07/2018, 13/09/2021, 15/02/2023, 31/01/2025}
+\dom{Matrice di confusione (anche normalizzata) e accuratezza}{1}{12/02/2025}
+\end{esercizi}
