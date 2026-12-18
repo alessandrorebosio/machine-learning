@@ -5,13 +5,6 @@
 % ======================================================
 \modulo{2}{Fondamenti}{partedue}{Parte 1 · Le basi}
 
-\begin{intro}
-È il capitolo con più teoria agli esami (36 domande) e contiene l'esercizio sul k-fold (5 volte).
-Tutto il corso riusa questi concetti: tipi di dato e di problema, parametri e iperparametri,
-train/validation/test, metriche, overfitting.
-ROC, DET, EER, AUC, XAI e open set non sono mai usciti: tenuti brevi.
-\end{intro}
-
 % ======================================================
 %
 % 2.1 - DATI E PATTERN
@@ -19,23 +12,53 @@ ROC, DET, EER, AUC, XAI e open set non sono mai usciti: tenuti brevi.
 % ======================================================
 \subsection{Dati e pattern \imp}
 
-\textbf{Pattern} (= data point, campione, esempio): un'osservazione multidimensionale del dominio (un volto, una frase, l'andamento di un titolo\ldots).
+Il ML lavora su \textbf{esempi}. Ogni esempio si chiama \textbf{pattern} (= data point, campione) ed è descritto da una lista di numeri, le \textbf{feature}.
 
-\begin{tabularx}{\linewidth}{l L L}
-\rowcolor{navy}\intest{Tipo} & \intest{Cos'è / esempio} & \intest{Come si gestisce} \\
-\textbf{Numerici} & misure o conteggi: [altezza, torace, piede]; pixel di un'immagine & vettori in $\R^d$ (\emph{feature vector}). \textbf{Tipo principale del corso} \\
-\textbf{Categorici} & qualità o sì/no: [sesso, colore occhi, tipo di tessuto] & alberi e regole li gestiscono nativamente; altrimenti \textbf{encoding} \\
-\textbf{Sequenze} & conta la posizione, lunghezza variabile: audio, testo, DNA, serie storiche & LSTM, Transformer (non come vettori piatti) \\
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+\def\w{1.9}\def\h{0.62}
+% intestazioni
+\foreach \i/\t in {0/Pattern,1/Altezza (cm),2/Peso (kg),3/Età,4/Classe}{
+  \node[fill=navy,text=white,minimum width=\w cm,minimum height=\h cm,font=\sffamily\bfseries\scriptsize] at (\i*\w,0) {\t};}
+% righe
+\foreach \r/\xa/\xb/\xc/\xd/\xe in {1/$p_1$/172/68/34/maschio, 2/$p_2$/160/52/29/femmina, 3/$p_3$/181/77/41/maschio}{
+  \foreach \i/\t in {0/\xa,1/\xb,2/\xc,3/\xd,4/\xe}{
+    \ifnum\i=4
+      \node[fill=attBg,draw=white,minimum width=\w cm,minimum height=\h cm] at (\i*\w,-\r*\h) {\t};
+    \else
+      \node[fill=riapBg,draw=white,minimum width=\w cm,minimum height=\h cm] at (\i*\w,-\r*\h) {\t};
+    \fi}}
+% annotazioni
+\draw[<->,color=parteuno,thick] (\w-0.95,0.55) -- node[above,font=\sffamily\scriptsize,color=parteuno]{feature: il vettore $\mathbf{x}\in\mathbb{R}^3$} (3*\w+0.95,0.55);
+\node[anchor=west,font=\sffamily\scriptsize,align=left,color=oro!80!black] at (4*\w+1.05,-0.62) {\textbf{etichetta}\\solo se il training\\è supervisionato};
+\node[anchor=east,font=\sffamily\scriptsize,align=right,color=grigio] at (-1.05,-1.24) {una riga\\= un pattern};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm} L L}
+\rowcolor{navy}\intest{Tipo} & \intest{Cos'è} & \intest{Esempi} \\
+\textbf{Numerici} & misure o conteggi; è il tipo principale del corso (vettori in $\mathbb{R}^d$) & altezza e peso di una persona; i pixel di un'immagine \\
+\textbf{Categorici} & qualità, non numeri: non hanno un ordine naturale & colore degli occhi, sesso, tipo di tessuto \\
+\textbf{Sequenze} & conta l'\emph{ordine} e la lunghezza varia & audio, testo, DNA, serie temporali \\
 \end{tabularx}
+\end{center}
 
-\medskip
-\textbf{Encoding dei categorici}: \textbf{one-hot} (una colonna 0/1 per valore: esplode con molti valori) oppure \textbf{ordinal} (un intero per valore: l'ordine è arbitrario).
+\textbf{Come si danno in pasto i categorici a un modello}: si trasformano in numeri.
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm} L L}
+\rowcolor{navy}\intest{Colore} & \intest{One-hot} & \intest{Ordinal} \\
+rosso & $(1,0,0)$ & 1 \\
+verde & $(0,1,0)$ & 2 \\
+blu & $(0,0,1)$ & 3 \\
+\end{tabularx}
+\end{center}
 
-\begin{riapplica}
-Modello ad alberi $\Rightarrow$ l'ordinal encoding va bene. Modello basato su distanze (k-NN, SVM, reti) $\Rightarrow$ one-hot o embedding, altrimenti inventi distanze che non esistono.
+\begin{riapplica}[In parole semplici]
+\textbf{One-hot}: una colonna per valore, senza ordine (ma con molti valori le colonne esplodono).
+\textbf{Ordinal}: un solo numero, ma suggerisce che blu sia ``più'' di rosso.
+Alberi: l'ordinal va bene. Modelli a distanze (k-NN, SVM, reti): meglio one-hot.
 \end{riapplica}
-
-\textbf{Dati tabulari} (colonne eterogenee, valori mancanti): vincono ancora i multi-classificatori ad alberi. \textbf{Dati omogenei non strutturati} (immagini, audio, testo): vince il deep learning.
 
 % ======================================================
 %
@@ -44,20 +67,71 @@ Modello ad alberi $\Rightarrow$ l'ordinal encoding va bene. Modello basato su di
 % ======================================================
 \subsection{Tipi di problema e di apprendimento \imp\imp}
 
-\begin{tabularx}{\linewidth}{l l c L}
-\rowcolor{navy}\intest{Problema} & \intest{Output} & \intest{Supervisionato?} & \intest{Esempi} \\
-\textbf{Classificazione} & classe (discreta) & sì & spam/non spam, volti, cifre \\
-\textbf{Regressione} & valore continuo & sì & prezzo di una casa, età da una foto \\
-\textbf{Clustering} & gruppi (classi ignote) & \textbf{no} & segmentazione clienti \\
-\textbf{Riduzione dimensionalità} & $\R^d\to\R^k$, $k<d$ & di solito no & visualizzazione 2D/3D \\
-\end{tabularx}
+\subsubsection*{Che cosa chiediamo al modello}
 
-\begin{itemize}
-\item \textbf{Supervisionato}: il training set è \textbf{etichettato} (classe o valore): classificazione, regressione, LDA.
-\item \textbf{Non supervisionato}: nessuna etichetta, si cercano strutture nei dati: clustering, PCA.
-\item \textbf{Semi-supervisionato}: etichette parziali. \textbf{Reinforcement learning}: un agente compie azioni e riceve reward, anche in ritardo.
-\item \textbf{Classe}: insieme di pattern con proprietà comuni; concetto \emph{semantico}, dipende dall'applicazione.
-\end{itemize}
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+% --- classificazione
+\begin{scope}
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.75,2.9) {Classificazione};
+\draw[gray,->] (0,0)--(3.6,0); \draw[gray,->] (0,0)--(0,2.6);
+\foreach \p in {(0.5,0.5),(0.9,1.3),(0.4,1.8),(1.2,0.9),(1.0,2.0)} \node[sq] at \p {};
+\foreach \p in {(2.4,0.4),(2.9,1.1),(2.2,1.6),(3.0,1.9),(2.6,0.9)} \node[tri] at \p {};
+\draw[dashed,thick,color=parteuno] (1.6,0)--(2.0,2.5);
+\node[align=center,font=\sffamily\scriptsize,color=grigio] at (1.75,-0.65) {output: una \textbf{classe}\\(valore discreto)};
+\end{scope}
+% --- regressione
+\begin{scope}[xshift=5.7cm]
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.75,2.9) {Regressione};
+\draw[gray,->] (0,0)--(3.6,0); \draw[gray,->] (0,0)--(0,2.6);
+\foreach \p in {(0.3,0.5),(0.8,0.6),(1.2,1.1),(1.7,1.0),(2.1,1.5),(2.6,1.5),(3.0,2.0),(3.3,1.9)} \fill[accent] \p circle (2pt);
+\draw[thick,color=parteuno] (0,0.3)--(3.5,2.1);
+\node[align=center,font=\sffamily\scriptsize,color=grigio] at (1.75,-0.65) {output: un \textbf{numero}\\(valore continuo)};
+\end{scope}
+% --- clustering
+\begin{scope}[xshift=11.4cm]
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.75,2.9) {Clustering};
+\draw[gray,->] (0,0)--(3.6,0); \draw[gray,->] (0,0)--(0,2.6);
+\foreach \p in {(0.6,1.7),(1.0,2.0),(0.8,1.4),(2.4,2.1),(2.8,1.9),(2.6,2.4),(1.6,0.4),(2.0,0.6),(1.9,0.3)} \fill[grigio] \p circle (2pt);
+\draw[dashed,color=parteuno] (0.8,1.7) circle (0.6);
+\draw[dashed,color=parteuno] (2.6,2.1) circle (0.6);
+\draw[dashed,color=parteuno] (1.85,0.43) circle (0.6);
+\node[align=center,font=\sffamily\scriptsize,color=grigio] at (1.75,-0.65) {output: dei \textbf{gruppi}\\(le classi non si conoscono)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm} L c}
+\rowcolor{navy}\intest{Problema} & \intest{Esempi reali} & \intest{Etichette?} \\
+\textbf{Classificazione} & spam o non spam, riconoscere volti o cifre, diagnosi & sì \\
+\textbf{Regressione} & prezzo di una casa, temperatura, età da una foto & sì \\
+\textbf{Clustering} & segmentare i clienti, raggruppare documenti & no \\
+\textbf{Riduzione dimensionalità} & passare da $d$ a $k<d$ feature, visualizzare in 2D/3D & no \\
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Come impara: supervisionato e non supervisionato}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\node[scatola,align=left,text width=6.6cm] (s) at (0,0)
+  {\textbf{Supervisionato}\\[2pt]ogni pattern ha l'\textbf{etichetta} (classe o valore)\\[2pt]{\footnotesize\color{grigio}il modello impara dagli errori che fa: classificazione, regressione}};
+\node[scatola,align=left,text width=6.6cm] (n) at (8.2,0)
+  {\textbf{Non supervisionato}\\[2pt]\textbf{nessuna} etichetta: si cercano strutture nei dati\\[2pt]{\footnotesize\color{grigio}clustering, riduzione di dimensionalità (PCA)}};
+\end{tikzpicture}
+\end{center}
+
+Esistono anche il \textbf{semi-supervisionato} (etichette solo per una parte dei dati) e il \textbf{reinforcement learning}: un \textbf{agente} compie azioni in un ambiente e riceve un \textbf{reward}, anche in ritardo, senza sapere qual era la risposta giusta.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\node[scatola] (a) at (0,0) {Agente};
+\node[scatola] (e) at (6,0) {Ambiente};
+\draw[freccia] (a.north east) to[bend left=25] node[above,font=\sffamily\footnotesize]{azione} (e.north west);
+\draw[freccia] (e.south west) to[bend left=25] node[below,font=\sffamily\footnotesize]{nuovo stato + reward} (a.south east);
+\end{tikzpicture}
+\end{center}
 
 \textbf{Discriminativi} imparano il \textbf{confine} tra le classi; \textbf{generativi} imparano la \textbf{distribuzione} dei dati (il classificatore di Bayes è generativo).
 
@@ -68,28 +142,47 @@ Modello ad alberi $\Rightarrow$ l'ordinal encoding va bene. Modello basato su di
 % ======================================================
 \subsection{Parametri, funzione obiettivo, iperparametri \imp\imp}
 
-Un modello $M(\Theta)$ ha \textbf{parametri} $\Theta$ (pesi di una rete, $\vw,b$ di un iperpiano\ldots). \textbf{Imparare = trovare $\Theta^*$} ottimizzando una \textbf{funzione obiettivo}:
+Un modello è una funzione con delle \textbf{manopole}. Ci sono due tipi di manopole, ed è fondamentale non confonderle.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.8cm} L L}
+\rowcolor{navy}\intest{} & \intest{Parametri $\Theta$} & \intest{Iperparametri $H$} \\
+\textbf{Chi li sceglie} & l'\textbf{algoritmo di training}, dai dati & \textbf{io}, prima del training \\
+\textbf{Esempi} & pesi di una rete, $\mathbf{w}$ e $b$ di un iperpiano & $k$ del k-NN, $C$ e kernel della SVM, numero di livelli e neuroni, learning rate, mini-batch, numero di cluster \\
+\textbf{Come si trovano} & minimizzando la loss sul \textbf{train} & provando valori e misurando sul \textbf{validation} \\
+\end{tabularx}
+\end{center}
+
+\textbf{Funzione obiettivo}: la quantità che l'algoritmo ottimizza per scegliere i parametri. La \textbf{loss} è una funzione obiettivo da \emph{minimizzare}: misura quanto le predizioni sono lontane dai valori desiderati.
 \[
-\Theta^* = \argmin_\Theta f\big(Train, M(\Theta)\big) \quad\text{(loss)} \qquad\text{oppure}\qquad \Theta^*=\argmax_\Theta f(\cdot) \quad\text{(bontà)}
+\Theta^* = \argmin_\Theta\ \mathrm{loss}\big(Train,\ M(\Theta)\big)
 \]
-La \textbf{loss} è una funzione obiettivo da minimizzare che misura l'errore delle predizioni rispetto ai valori desiderati.
+Si può risolvere in modo \textbf{esplicito} (gradiente $=0$, come nella regressione lineare) o \textbf{implicito} (un'euristica muove i parametri, come nel k-means).
+
+\subsubsection*{Lo schema a due livelli}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\draw[dashed,color=parteuno,rounded corners=6pt,thick] (-0.5,-1.1) rectangle (13.4,2.2);
+\node[anchor=north west,font=\sffamily\bfseries\footnotesize,color=parteuno] at (-0.3,2.15) {ciclo esterno: per ogni valore degli iperparametri $H$};
+\node[scatola,align=center,text width=4.6cm] (t) at (2.0,0.5) {\textbf{1. Training}\\trova $\Theta^*$ sul \textbf{train}};
+\node[scatola,align=center,text width=4.6cm] (v) at (7.4,0.5) {\textbf{2. Validation}\\misura l'accuratezza con $(H,\Theta^*)$};
+\draw[freccia] (t) -- (v);
+\node[scatolaOut,align=center,text width=3.0cm] (b) at (11.6,0.5) {si ricorda\\l'accuratezza};
+\draw[freccia] (v) -- (b);
+\node[scatolaOut,minimum width=6cm] (h) at (6.4,-2.2) {scelgo $H^*$ = quello con il validation migliore};
+\draw[freccia] (6.4,-1.1) -- (h);
+\end{tikzpicture}
+\end{center}
 
 \begin{itemize}
-\item \textbf{Ottimizzazione esplicita}: pongo il gradiente a 0 e risolvo (regressione lineare).
-\item \textbf{Ottimizzazione implicita}: un'euristica muove i parametri in modo coerente con $f$ (k-means).
+\item \textbf{Grid search}: provo \emph{tutte} le combinazioni dei valori. Se il migliore cade sul bordo della griglia, la allargo.
+\item \textbf{Random search}: estraggo i valori a caso, per un numero fisso di prove.
 \end{itemize}
 
-\textbf{Iperparametri} $H$: scelti \textbf{prima} del training, non appresi. Esempi: $k$ del k-NN, $C$ e kernel della SVM, numero di livelli e neuroni, learning rate, mini-batch, numero di cluster.
-
-\textbf{Schema a due livelli}: per ogni $H$ si addestra ($\Theta^*=\argmin_\Theta f(Train,M(H,\Theta))$), si valuta sul validation, e alla fine si sceglie l'$H^*$ migliore.
-
-\begin{itemize}
-\item \textbf{Grid search}: tutte le combinazioni dei valori. Se il migliore cade sul bordo della griglia, la si allarga.
-\item \textbf{Random search}: valori estratti a caso, numero fisso di iterazioni.
-\end{itemize}
-
-\begin{riapplica}
-``Lo trova l'algoritmo di training?'' $\Rightarrow$ parametro. ``Lo fisso io prima, provando valori diversi?'' $\Rightarrow$ iperparametro.
+\begin{riapplica}[Il trucco per distinguerli]
+``Lo trova l'algoritmo di training?'' $\Rightarrow$ \textbf{parametro}.
+``Lo fisso io prima, provando valori diversi?'' $\Rightarrow$ \textbf{iperparametro}.
 \end{riapplica}
 
 % ======================================================
@@ -99,25 +192,29 @@ La \textbf{loss} è una funzione obiettivo da minimizzare che misura l'errore de
 % ======================================================
 \subsection{Training, Validation, Test e k-fold \imp\imp}
 
+I dati si dividono in \textbf{tre insiemi disgiunti}, ognuno con un compito diverso:
+
 \begin{center}
-\begin{tabular}{lll}
-\rowcolor{navy}\intest{Insieme} & \intest{Serve a} & \intest{} \\
-\textbf{Train} & trovare $\Theta$ (parametri) & \\
-\textbf{Validation} & scegliere $H$ (iperparametri), early stopping & \\
-\textbf{Test} & stimare la prestazione \textbf{finale} & \textcolor{negC}{mai usato in training} \\
-\end{tabular}
+\begin{tikzpicture}[font=\sffamily\small]
+\node[draw=white,fill=riapBg,minimum width=7.4cm,minimum height=0.9cm,anchor=west,font=\sffamily\bfseries] at (0,0) {Training (60\%)};
+\node[draw=white,fill=attBg,minimum width=3.3cm,minimum height=0.9cm,anchor=west,font=\sffamily\bfseries] at (7.4,0) {Validation (20\%)};
+\node[draw=white,fill=gray!25,minimum width=3.3cm,minimum height=0.9cm,anchor=west,font=\sffamily\bfseries] at (10.7,0) {Test (20\%)};
+\node[align=center,font=\sffamily\footnotesize,anchor=north,text width=6.6cm] at (3.7,-0.6) {trova i \textbf{parametri} $\Theta$};
+\node[align=center,font=\sffamily\footnotesize,anchor=north,text width=3.1cm] at (9.05,-0.6) {sceglie gli \textbf{iperparametri} $H$ e quando fermarsi};
+\node[align=center,font=\sffamily\footnotesize,anchor=north,text width=3.1cm,text=negC] at (12.35,-0.6) {stima finale: \textbf{mai usato} in training};
+\end{tikzpicture}
 \end{center}
 
-Suddivisione tipica: 60/20/20 o 70/15/15. Gli insiemi sono \textbf{disgiunti}. Il test dev'essere abbastanza grande: con errore atteso 0{,}2\% su 2\,500 pattern ci sono solo 5 errori, misura inaffidabile.
+Suddivisioni tipiche: 60/20/20 oppure 70/15/15.
 
-\begin{attenzione}[Serie temporali e cherry picking]
-Con le \textbf{serie temporali} lo split casuale è sbagliato (il test conterrebbe punti quasi identici a quelli di train): si divide per periodo, passato in train e futuro in test.
-\textbf{Cherry picking}: provare tanti modelli sul test e tenere il migliore usa il test come validation e sovrastima le prestazioni. Il test set non deve orientare nessuna scelta.
+\begin{attenzione}[Due errori classici]
+\textbf{Serie temporali}: lo split casuale è sbagliato (il test conterrebbe punti quasi identici a quelli di train). Si divide per periodo: passato in train, futuro in test.\\
+\textbf{Cherry picking}: provare tanti modelli sul test e tenere il migliore significa usare il test come validation, e le prestazioni risultano sovrastimate.
 \end{attenzione}
 
 \subsubsection*{k-fold Cross-Validation \imp\imp}
 
-Con pochi dati si divide il training set in $K$ fold e si fanno $K$ run: a ogni run un fold diverso fa da validation e gli altri $K-1$ da training. Il risultato è la \textbf{media}. Ogni pattern viene usato sia per addestrare sia per validare, quindi la stima dipende meno da un singolo split.
+Con pochi dati un solo validation è poco affidabile. Si dividono i dati di training in $K$ \textbf{fold} e si fanno $K$ run: a ogni run un fold diverso fa da validation e gli altri $K-1$ da training. Il risultato è la \textbf{media}.
 
 \begin{center}
 \begin{tikzpicture}[font=\scriptsize,x=1cm,y=0.45cm]
@@ -139,15 +236,17 @@ Con pochi dati si divide il training set in $K$ fold e si fanno $K$ run: a ogni 
 \end{tikzpicture}
 \end{center}
 
-\textbf{Procedura}: test messo da parte; per ogni $H_i$ si fanno $K$ training e si calcola l'accuratezza media; si sceglie $H^*$, si \textbf{riaddestra su tutto il training} e solo ora si misura sul test.
-\textbf{Leave-one-out}: fold di dimensione 1 (pochissimi dati).
+\textbf{Vantaggio rispetto a un singolo split}: ogni pattern viene usato sia per addestrare sia per validare, quindi la stima dipende meno dalla fortuna di un solo split.
+
+\textbf{Procedura}: tengo il test da parte; per ogni $H_i$ faccio $K$ training e calcolo l'accuratezza media; scelgo $H^*$, \textbf{riaddestro su tutto il training} e solo alla fine misuro sul test. Il \textbf{leave-one-out} è il caso con fold di un solo pattern.
 
 \begin{riapplica}[Esercizio d'esame (5 volte): run e dimensioni]
-$n$ pattern, $K$ fold $\Rightarrow$ \textbf{$K$ run}; ogni fold ha $n/K$ pattern; a ogni run \textbf{validation} $=n/K$ e \textbf{training} $=n\,(K-1)/K$.
+$n$ pattern e $K$ fold $\Rightarrow$ \textbf{$K$ run}, ogni fold ha $n/K$ pattern.
+A ogni run: \textbf{validation} $=n/K$, \textbf{training} $=n\,(K-1)/K$.
 \end{riapplica}
 
 \begin{esempio}[15/02/2023]
-$K=12$, $n=24000$: 12 run, ciascuno con $24000/12=2000$ pattern di validation e $24000\cdot 11/12=22000$ di training.
+$K=12$, $n=24000$: 12 run; ogni run ha $24000/12=2000$ pattern di validation e $24000\cdot 11/12=22000$ di training.
 \end{esempio}
 
 % ======================================================
@@ -157,39 +256,49 @@ $K=12$, $n=24000$: 12 run, ciascuno con $24000/12=2000$ pattern di validation e 
 % ======================================================
 \subsection{Metriche di prestazione \imp}
 
+La metrica più semplice è l'\textbf{accuratezza}: la frazione di pattern classificati correttamente.
 \[
 \text{Accuratezza}=\frac{\text{pattern classificati correttamente}}{\text{pattern totali}},\qquad \text{Errore}=1-\text{Accuratezza}
 \]
-Con classi \textbf{sbilanciate} l'accuratezza inganna: se i positivi sono l'1\%, chi risponde sempre ``negativo'' ottiene il 99\%.
+Con classi \textbf{sbilanciate} inganna: se i positivi sono l'1\%, chi risponde sempre ``negativo'' ottiene il 99\%.
 
-\textbf{Matrice di confusione}: righe = classe \textbf{vera}, colonne = classe \textbf{predetta}; ideale se diagonale. \textbf{Normalizzata}: ogni riga divisa per il numero di pattern di quella classe (somma 1).
+La \textbf{matrice di confusione} dice \emph{dove} sbaglia il classificatore: le \textbf{righe} sono la classe \textbf{vera}, le \textbf{colonne} la classe \textbf{predetta}. La diagonale contiene i casi giusti. Normalizzata: ogni riga è divisa per il numero di pattern di quella classe.
 
 \begin{center}
-\begin{tikzpicture}[font=\small]
-\newcommand{\cell}[4]{\draw[fill=#3,draw=#4] (#1,#2) rectangle ++(1.6,1.2);}
-\node at (1.6,2.95) {\textbf{Predetto}};
-\node at (0.8,2.6) {Neg}; \node at (2.4,2.6) {Pos};
-\node[rotate=90] at (-1.0,1.2) {\textbf{Reale}};
-\node at (-0.45,1.8) {Neg}; \node at (-0.45,0.6) {Pos};
-\cell{0}{1.2}{riapBg}{riapFr} \node at (0.8,1.8) {\textbf{TN}};
-\cell{1.6}{1.2}{attBg}{attFr} \node at (2.4,1.8) {\textbf{FP}};
-\cell{0}{0}{attBg}{attFr} \node at (0.8,0.6) {\textbf{FN}};
-\cell{1.6}{0}{riapBg}{riapFr} \node at (2.4,0.6) {\textbf{TP}};
+\begin{tikzpicture}[font=\sffamily\small]
+\tikzset{cg/.style={minimum width=2.0cm,minimum height=0.95cm,draw=white,fill=esbg,font=\sffamily\bfseries},
+         ce/.style={minimum width=2.0cm,minimum height=0.95cm,draw=white,fill=warnbg,font=\sffamily\bfseries}}
+% matrice assoluta
+\node[font=\sffamily\bfseries\footnotesize,color=navy] at (2.0,1.95) {Conteggi};
+\node[font=\sffamily\scriptsize,color=grigio] at (1.0,1.4) {predetta: genuine};
+\node[font=\sffamily\scriptsize,color=grigio] at (3.0,1.4) {predetta: spam};
+\node[cg] at (1.0,0.5) {1100}; \node[ce] at (3.0,0.5) {100};
+\node[ce] at (1.0,-0.5) {40};  \node[cg] at (3.0,-0.5) {260};
+\node[anchor=east,font=\sffamily\scriptsize,color=grigio] at (-0.1,0.5) {vera: genuine (1200)};
+\node[anchor=east,font=\sffamily\scriptsize,color=grigio] at (-0.1,-0.5) {vera: spam (300)};
+% matrice normalizzata
+\begin{scope}[xshift=9.4cm]
+\node[font=\sffamily\bfseries\footnotesize,color=navy] at (2.0,1.95) {Normalizzata per riga};
+\node[font=\sffamily\scriptsize,color=grigio] at (1.0,1.4) {genuine};
+\node[font=\sffamily\scriptsize,color=grigio] at (3.0,1.4) {spam};
+\node[cg] at (1.0,0.5) {91,6\%}; \node[ce] at (3.0,0.5) {8,4\%};
+\node[ce] at (1.0,-0.5) {13,3\%};  \node[cg] at (3.0,-0.5) {86,7\%};
+\end{scope}
+\node[font=\sffamily\scriptsize,color=grigio] at (7.0,0) {verde = giusto, arancione = errore};
 \end{tikzpicture}
 \end{center}
-\[
-TPR=\frac{TP}{TP+FN}\ (\text{recall})\quad FPR=\frac{FP}{FP+TN}\quad
-Precision=\frac{TP}{TP+FP}\quad F1=\frac{2\,P\,R}{P+R}
-\]
-
-Per classificatori con punteggio e soglia $t$: $t$ alta $\Rightarrow$ meno FP e più FN, $t$ bassa il contrario. La \textbf{ROC} riporta TPR contro FPR, l'\textbf{EER} è l'errore dove FPR $=$ FNR, l'\textbf{AUC} è l'area sotto la ROC. In verifica biometrica FPR/FNR si chiamano FAR/FRR.
 
 \begin{esempio}[12/02/2025]
-Validation: 1200 genuine (1100 corrette), 300 spam (260 corrette).
-Matrice (righe = reale): $\begin{bmatrix}1100&100\\40&260\end{bmatrix}$;
-normalizzata per riga: $\begin{bmatrix}91{,}6\%&8{,}4\%\\13{,}3\%&86{,}7\%\end{bmatrix}$;
-accuratezza $=\frac{1100+260}{1500}=90{,}7\%$.
+1200 email genuine (1100 riconosciute) e 300 spam (260 riconosciute).
+Accuratezza $=\dfrac{1100+260}{1500}=90{,}7\%$.
+Normalizzata: $1100/1200=91{,}6\%$ e $260/300=86{,}7\%$.
 \end{esempio}
+
+Per problemi a due classi (positivo/negativo) con $TP$, $FP$, $FN$, $TN$:
+\[
+TPR=\frac{TP}{TP+FN}\ (\text{recall})\qquad FPR=\frac{FP}{FP+TN}\qquad Precision=\frac{TP}{TP+FP}\qquad F1=\frac{2\,P\,R}{P+R}
+\]
+Se il classificatore dà un punteggio e si decide con una soglia $t$: $t$ alta $\Rightarrow$ meno falsi positivi e più falsi negativi, $t$ bassa il contrario. La \textbf{ROC} riporta TPR contro FPR al variare di $t$; l'\textbf{EER} è l'errore dove FPR $=$ FNR; l'\textbf{AUC} è l'area sotto la ROC. In verifica biometrica FPR e FNR si chiamano FAR e FRR.
 
 % ======================================================
 %
@@ -198,37 +307,79 @@ accuratezza $=\frac{1100+260}{1500}=90{,}7\%$.
 % ======================================================
 \subsection{Convergenza, generalizzazione, overfitting \imp\imp}
 
-\textbf{Convergenza}: nel training iterativo la loss scende e si stabilizza, l'accuratezza di train sale e si appiattisce; dopo il punto di convergenza altre iterazioni non migliorano.
+\subsubsection*{Convergenza}
+Un algoritmo iterativo \textbf{converge} quando, iterazione dopo iterazione, la loss si stabilizza e non migliora più. In parallelo l'accuratezza sale e si appiattisce.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.9cm,font=\sffamily\scriptsize]
+\draw[->,gray] (0,0)--(5.6,0) node[below left]{iterazioni};
+\draw[->,gray] (0,0)--(0,3.1);
+\draw[thick,color=rosso,domain=0:4.8,samples=50] plot (\x,{0.3+2.3*exp(-\x/0.9)}) node[right]{loss};
+\draw[thick,color=accent,domain=0:4.8,samples=50] plot (\x,{2.6-2.2*exp(-\x/0.9)}) node[right]{accuratezza};
+\draw[dashed,gray] (3,0)--(3,2.9) node[above]{convergenza};
+\end{tikzpicture}
+\end{center}
 
 \begin{center}
 \begin{tabularx}{\linewidth}{L L}
-\rowcolor{navy}\intest{Sintomo} & \intest{Diagnosi} \\
-La loss non scende o oscilla & learning rate sbagliato, iperparametri fuori range, bug \\
-La loss scende ma l'accuratezza no & \textbf{loss sbagliata} \\
+\rowcolor{navy}\intest{Che cosa vedo} & \intest{Che cosa significa} \\
+La loss non scende, o oscilla & learning rate sbagliato, iperparametri fuori range, un bug \\
+La loss scende ma l'accuratezza no & la \textbf{loss è sbagliata} \\
 L'accuratezza di train non si avvicina al 100\% & \textbf{pochi gradi di libertà} (underfitting) \\
 \end{tabularx}
 \end{center}
 
-\textbf{Generalizzazione}: la capacità di funzionare bene su dati nuovi.
-\textbf{Overfitting}: il modello impara a memoria il training set, rumore compreso: errore di training basso ma di validation e test alto.
+\subsubsection*{Generalizzazione e overfitting}
+\textbf{Generalizzazione}: funzionare bene su dati \emph{nuovi}, non solo su quelli di training.
+\textbf{Overfitting}: il modello impara a memoria il training set, \emph{rumore compreso}: errore di train bassissimo, ma alto su validation e test.
 
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize]
-\draw[->] (0,0)--(6.5,0) node[below left]{iterazioni};
-\draw[->] (0,0)--(0,3.2) node[left]{accuratezza};
+\begin{tikzpicture}[x=1.1cm,y=1.1cm,font=\sffamily\footnotesize]
+\tikzset{pt/.style={circle,fill=accent,inner sep=1.6pt}}
+\def\pts{(0.2,0.6),(0.7,1.3),(1.2,1.5),(1.7,1.3),(2.2,0.8),(2.7,0.6),(3.2,1.0)}
+% underfitting
+\begin{scope}
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.7,2.7) {Underfitting};
+\foreach \p in \pts \node[pt] at \p {};
+\draw[thick,color=parteuno] (0,0.95)--(3.4,1.05);
+\node[align=center,font=\sffamily\scriptsize,color=grigio] at (1.7,-0.55) {troppo semplice:\\sbaglia anche sul train};
+\end{scope}
+% giusto
+\begin{scope}[xshift=5.2cm]
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.7,2.7) {Giusto};
+\foreach \p in \pts \node[pt] at \p {};
+\draw[thick,color=verde] plot[smooth] coordinates {(0,0.5) (0.7,1.3) (1.5,1.5) (2.3,0.8) (3.4,0.9)};
+\node[align=center,font=\sffamily\scriptsize,color=grigio] at (1.7,-0.55) {segue l'andamento,\\ignora il rumore};
+\end{scope}
+% overfitting
+\begin{scope}[xshift=10.4cm]
+\node[font=\sffamily\bfseries\normalsize,color=navy] at (1.7,2.7) {Overfitting};
+\foreach \p in \pts \node[pt] at \p {};
+\draw[thick,color=rosso] plot[smooth,tension=0.7] coordinates {(0.1,0.3) (0.2,0.6) (0.45,1.7) (0.7,1.3) (0.95,0.5) (1.2,1.5) (1.45,2.0) (1.7,1.3) (1.95,0.3) (2.2,0.8) (2.45,1.4) (2.7,0.6) (2.95,0.2) (3.2,1.0) (3.4,1.5)};
+\node[align=center,font=\sffamily\scriptsize,color=grigio] at (1.7,-0.55) {passa da tutti i punti:\\impara il rumore};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Lo si vede confrontando le curve di \textbf{train} e \textbf{validation}: finché salgono insieme va bene; quando il validation scende mentre il train continua a salire, è overfitting.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\draw[->,gray] (0,0)--(6.5,0) node[below left]{iterazioni};
+\draw[->,gray] (0,0)--(0,3.2) node[left]{accuratezza};
 \draw[dashed,gray] (0,2.9)--(6.3,2.9) node[right]{100\%};
-\draw[thick,posC] (0.1,0.3) .. controls (1.5,2.3) and (3,2.8) .. (6.2,2.85) node[above left]{train};
-\draw[thick,negC] (0.1,0.25) .. controls (1.5,2.0) and (2.6,2.3) .. (3.2,2.25) .. controls (4.2,2.15) and (5.2,1.8) .. (6.2,1.6) node[below left]{validation};
+\draw[thick,color=posC] (0.1,0.3) .. controls (1.5,2.3) and (3,2.8) .. (6.2,2.85) node[above left]{train};
+\draw[thick,color=negC] (0.1,0.25) .. controls (1.5,2.0) and (2.6,2.3) .. (3.2,2.25) .. controls (4.2,2.15) and (5.2,1.8) .. (6.2,1.6) node[below left]{validation};
 \draw[dashed] (3.1,0)--(3.1,2.27);
-\node[below] at (3.1,0) {arresto ideale};
-\node[align=center] at (1.2,3.35) {underfitting};
-\node[align=center] at (5.1,3.35) {overfitting};
+\node[below] at (3.1,0) {arresto ideale (early stopping)};
+\node[align=center] at (1.2,3.4) {underfitting};
+\node[align=center] at (5.1,3.4) {overfitting};
 \end{tikzpicture}
 \end{center}
 
 \begin{riapplica}[Cause e rimedi dell'overfitting (2 volte)]
-\textbf{Cause}: modello troppo complesso per i dati, training set piccolo o poco rappresentativo, training troppo lungo, rumore nei dati.\\
-\textbf{Rimedi}: più dati e data augmentation, modelli più semplici, \textbf{regolarizzazione} (L2 penalizza i pesi grandi, L1 li porta a 0), \textbf{early stopping} (mi fermo quando il validation smette di migliorare), dropout.
+\textbf{Cause}: modello troppo complesso per i dati; training set piccolo o poco rappresentativo; training troppo lungo; rumore nei dati.\\
+\textbf{Rimedi}: più dati e data augmentation; modelli più semplici; \textbf{regolarizzazione} (L2 penalizza i pesi grandi, L1 ne porta molti a 0); \textbf{early stopping}; dropout.
 \end{riapplica}
 
 \textit{Schema mentale}: ogni iperparametro ($k$, $C$, grado, numero di cluster, neuroni\ldots) è una manopola dei \textbf{gradi di libertà}: più gradi $\Rightarrow$ più rischio di overfitting.
@@ -245,6 +396,11 @@ L'accuratezza di train non si avvicina al 100\% & \textbf{pochi gradi di libert�
 \item \textbf{Consigli pratici}: dati rappresentativi, valutazione automatizzata, stesso protocollo per confrontare sistemi, data-centric meglio di model-centric.
 \end{itemize}
 
+% ======================================================
+%
+% DOMANDE D'ESAME
+%
+% ======================================================
 \begin{domande}
 \dom{Dare la definizione di Training, Validation e Test set e discutere una possibile suddivisione dei dati nei tre insiemi.}{3}{07/12/2016, 10/09/2019, 21/07/2023}
 \dom{Fare esempi pratici di pattern numerici, categorici e di sequenze.}{3}{20/01/2017, 22/01/2020, 27/07/2023}

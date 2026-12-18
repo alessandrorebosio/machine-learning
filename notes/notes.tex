@@ -76,6 +76,17 @@
 \DeclareMathOperator*{\argmin}{arg\,min}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 
+% ---------------------------------------------------------------- stili tikz condivisi
+\tikzset{
+  nodoR/.style={draw=grigio,fill=white,rounded corners=3pt,minimum width=1.7cm,minimum height=0.75cm,font=\sffamily\footnotesize,inner sep=2pt},
+  nodoOut/.style={draw=oro,fill=attBg,rounded corners=3pt,minimum width=1.7cm,minimum height=0.75cm,font=\sffamily\footnotesize\bfseries,inner sep=2pt,line width=0.9pt},
+  freccia/.style={-{Stealth[length=5pt]},thick,color=accent},
+  scatola/.style={draw=accent,fill=riapBg,rounded corners=4pt,font=\sffamily\small,inner sep=5pt,align=center},
+  scatolaOut/.style={draw=oro,fill=attBg,rounded corners=4pt,font=\sffamily\small\bfseries,inner sep=5pt,align=center,line width=0.9pt},
+sq/.style={draw=accent,fill=accent!55,rectangle,minimum size=5pt,inner sep=0pt},
+  tri/.style={draw=oro,fill=oro!60,regular polygon,regular polygon sides=3,minimum size=8pt,inner sep=0pt}
+}
+
 % ---------------------------------------------------------------- testo
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt plus 1pt}
